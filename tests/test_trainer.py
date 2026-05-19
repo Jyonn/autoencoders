@@ -468,7 +468,52 @@ class AutoencoderTrainerTest(unittest.TestCase):
             )
         output = buffer.getvalue()
         self.assertIn("BEST", output)
-        self.assertIn("<commit>", output)
+        self.assertIn("<commi>", output)
+        self.assertIn("loss", output)
+        self.assertIn("commit", output)
+
+    def test_best_epoch_logs_once_when_multiple_metrics_improve(self) -> None:
+        config = AutoencoderConfig(latent_dim=4, hidden_dims=[6])
+        model = AutoencoderModel(config=config, **build_mlp_backbone_kwargs_from_model_config(config, feature_dim=8))
+        dataloaders = build_dataset_loaders()
+
+        class ScriptedTrainer(AETrainer):
+            def __init__(self, *args, **kwargs) -> None:
+                super().__init__(*args, **kwargs)
+                self.validation_metrics_sequence = iter(
+                    [
+                        {"loss": 5.0, "commitment_loss": 2.0},
+                        {"loss": 4.5, "commitment_loss": 1.5},
+                    ]
+                )
+                self.test_metrics = {"loss": 4.0, "commitment_loss": 1.0}
+
+            def train_epoch(self, dataloader) -> dict[str, float]:
+                return {"loss": 1.0, "commitment_loss": 0.5}
+
+            def evaluate(self, dataloader) -> dict[str, float]:
+                try:
+                    return next(self.validation_metrics_sequence)
+                except StopIteration:
+                    return self.test_metrics
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            trainer = ScriptedTrainer(
+                model=model,
+                args=TrainingArguments(
+                    output_dir=tmpdir,
+                    epochs=2,
+                    device="cpu",
+                    save_best_by=["loss", "commit"],
+                ),
+            )
+            buffer = io.StringIO()
+            with redirect_stdout(buffer):
+                trainer.fit(dataloaders)
+
+        output = buffer.getvalue()
+        self.assertEqual(output.count("BEST"), 2)
+        self.assertIn("<multi>", output)
 
     def test_base_trainer_tracks_effective_kl_weight_for_vae_models(self) -> None:
         config = VariationalAutoencoderConfig(

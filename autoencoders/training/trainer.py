@@ -263,12 +263,11 @@ class AETrainer:
             if improved_metrics:
                 epochs_without_improvement = 0
                 self.display.clear_live_line()
-                for metric_name in improved_metrics:
-                    self.display.log_best_epoch(
-                        epoch_label=self.format_epoch_label(),
-                        epoch_metrics=epoch_metrics,
-                        metric_name=metric_name,
-                    )
+                self.display.log_best_epoch(
+                    epoch_label=self.format_epoch_label(),
+                    epoch_metrics=epoch_metrics,
+                    metric_name=improved_metrics[0] if len(improved_metrics) == 1 else "multi",
+                )
             else:
                 if self.args.show_only_best_epochs:
                     self.display.log_epoch_summary(

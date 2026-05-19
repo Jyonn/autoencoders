@@ -235,28 +235,18 @@ class TrainerDisplay:
         epoch_metrics: dict[str, float | int],
         metric_name: str = "loss",
     ) -> None:
-        metric_key = self.resolve_metric_key(metric_name)
-        format_spec = next(
-            spec_format
-            for metric_key_name, short_name, _color_attr, spec_format in SCALAR_METRIC_SPECS
-            if short_name == metric_name
-        )
-        parts = [
-            style(epoch_label, fg=self.config.epoch_index_fg, bold=True),
-            self.format_metric(
-                metric_name,
-                format(float(epoch_metrics[f"validation_{metric_key}"]), format_spec),
-                value_fg=self.config.metric_value_fg,
-            ),
-        ]
+        parts = [style(epoch_label, fg=self.config.epoch_index_fg, bold=True)]
         parts.extend(
             self._summary_metric_segments(
                 epoch_metrics,
                 train_validation=False,
-                exclude_short_names={metric_name},
+                include_loss=True,
             )
         )
-        best_metric_label = f"{format_label('BEST', fg=self.config.best_label_fg, bg=self.config.best_label_bg)} {style(f'<{metric_name}>', fg=self.config.metric_name_fg, bold=True)}"
+        best_metric_label = (
+            f"{format_label('BEST', fg=self.config.best_label_fg, bg=self.config.best_label_bg)} "
+            f"{style(self._format_best_metric_tag(metric_name), fg=self.config.metric_name_fg, bold=True)}"
+        )
         self._print_log_with_label_text(
             best_metric_label,
             self._join_segments(*parts),
@@ -325,6 +315,7 @@ class TrainerDisplay:
         *,
         train_validation: bool,
         exclude_short_names: set[str] | None = None,
+        include_loss: bool = False,
     ) -> list[str]:
         excluded_labels = exclude_short_names or set()
         if train_validation:
@@ -334,7 +325,7 @@ class TrainerDisplay:
 
         parts: list[str] = []
         for metric_name, label, color_attr, format_spec in SCALAR_METRIC_SPECS:
-            if label == "loss" or label in excluded_labels or not self.should_display_metric(label):
+            if ((label == "loss" and not include_loss) or label in excluded_labels or not self.should_display_metric(label)):
                 continue
             if f"{prefix}{metric_name}" in epoch_metrics:
                 if train_validation:
@@ -359,6 +350,11 @@ class TrainerDisplay:
                 )
             )
         return parts
+
+    @staticmethod
+    def _format_best_metric_tag(metric_name: str) -> str:
+        label = metric_name[:5].ljust(5)
+        return f"<{label}>"
 
     def _test_metric_segments(self, test_metrics: dict[str, float]) -> list[str]:
         parts: list[str] = []
