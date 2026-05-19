@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1 - 2026-05-19
+
+- Refined trainer best-epoch display so the `BEST` label and the winning metric tag are visually separated, with labels such as `BEST <loss>` and `BEST <commit>`.
+- Changed trainer patience semantics so early-stopping patience resets whenever any configured `save_best_by` metric improves, instead of only when validation loss improves.
+
 ## 0.5.0 - 2026-05-19
 
 - Improved trainer best-checkpoint selection by normalizing `save_best_by: codes` to `usage`, applying correct maximize/minimize directions for displayed short-name metrics, and allowing multiple best checkpoints to be tracked consistently by those short names.
