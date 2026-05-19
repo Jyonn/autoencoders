@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0 - 2026-05-19
+
+- Improved trainer best-checkpoint selection by normalizing `save_best_by: codes` to `usage`, applying correct maximize/minimize directions for displayed short-name metrics, and allowing multiple best checkpoints to be tracked consistently by those short names.
+- Updated best-evaluation logging so any epoch that improves one of the configured `save_best_by` metrics is printed immediately with a `BEST <metric>` label, such as `BEST loss` or `BEST coll`.
+- Tightened quantized-model training behavior by adding full-evaluation collision-rate reporting, shared full-dataset split support, restored optional `RQVAE` EMA toggles, and an explicit configuration error when `sinkhorn` and `dead_code_reset` are enabled together.
+- Expanded configuration and YAML documentation around evaluation metrics, display toggles, and best-checkpoint selection semantics.
+
 ## 0.4.3 - 2026-05-19
 
 - Display `collision_rate` by default in quantized trainer evaluation logs under the short name `coll`.
