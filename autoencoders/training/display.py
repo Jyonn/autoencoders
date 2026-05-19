@@ -256,11 +256,10 @@ class TrainerDisplay:
                 exclude_short_names={metric_name},
             )
         )
-        self._print_log(
-            f"BEST {metric_name}",
+        best_metric_label = f"{format_label('BEST', fg=self.config.best_label_fg, bg=self.config.best_label_bg)} {style(f'<{metric_name}>', fg=self.config.metric_name_fg, bold=True)}"
+        self._print_log_with_label_text(
+            best_metric_label,
             self._join_segments(*parts),
-            fg=self.config.best_label_fg,
-            bg=self.config.best_label_bg,
         )
 
     def log_run_end(
@@ -315,6 +314,10 @@ class TrainerDisplay:
     @staticmethod
     def _print_log(label: str, text: str, *, fg: str, bg: str) -> None:
         print(f"{format_label(label, fg=fg, bg=bg)} {text}")
+
+    @staticmethod
+    def _print_log_with_label_text(label_text: str, text: str) -> None:
+        print(f"{label_text} {text}")
 
     def _summary_metric_segments(
         self,

@@ -421,7 +421,8 @@ class AutoencoderTrainerTest(unittest.TestCase):
                 metric_name="commit",
             )
         output = buffer.getvalue()
-        self.assertIn("BEST commit", output)
+        self.assertIn("BEST", output)
+        self.assertIn("<commit>", output)
 
     def test_base_trainer_tracks_effective_kl_weight_for_vae_models(self) -> None:
         config = VariationalAutoencoderConfig(
