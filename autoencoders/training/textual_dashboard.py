@@ -2,9 +2,15 @@
 
 from __future__ import annotations
 
+import argparse
+import json
+import os
+import subprocess
 import sys
+import tempfile
 import threading
 import time
+from dataclasses import asdict
 from dataclasses import dataclass, field
 from math import cos, sin
 from pathlib import Path
@@ -555,14 +561,85 @@ class DashboardStateController:
             self.state.final_summary = dict(final_summary)
 
 
+def _state_to_payload(state: DashboardLiveState) -> dict[str, object]:
+    """Convert a live dashboard state into a JSON-serializable payload."""
+
+    return {
+        "model_name": state.model_name,
+        "dataset_name": state.dataset_name,
+        "device": state.device,
+        "epoch_budget": state.epoch_budget,
+        "current_epoch_label": state.current_epoch_label,
+        "phase": state.phase,
+        "batch_index": state.batch_index,
+        "total_batches": state.total_batches,
+        "recent_rows": [asdict(row) for row in state.recent_rows],
+        "best_rows": {name: asdict(row) for name, row in state.best_rows.items()},
+        "live_metrics": dict(state.live_metrics),
+        "metric_visibility": dict(state.metric_visibility),
+        "finished": state.finished,
+        "started": state.started,
+        "finished_at": state.finished_at,
+        "final_summary": dict(state.final_summary),
+    }
+
+
+def _state_from_payload(payload: dict[str, object]) -> DashboardLiveState:
+    """Rehydrate a dashboard state from a JSON payload."""
+
+    recent_rows = [DashboardRecentRow(**row) for row in payload.get("recent_rows", [])]
+    best_rows = {
+        name: DashboardBestRow(**row)
+        for name, row in (payload.get("best_rows", {}) or {}).items()
+    }
+    return DashboardLiveState(
+        model_name=str(payload.get("model_name", "unknown")),
+        dataset_name=str(payload.get("dataset_name", "unknown")),
+        device=str(payload.get("device", "unknown")),
+        epoch_budget=str(payload.get("epoch_budget", "?")),
+        current_epoch_label=str(payload.get("current_epoch_label", "000")),
+        phase=str(payload.get("phase", "idle")),
+        batch_index=int(payload.get("batch_index", 0)),
+        total_batches=int(payload.get("total_batches", 0)),
+        recent_rows=recent_rows,
+        best_rows=best_rows,
+        live_metrics={key: float(value) for key, value in (payload.get("live_metrics", {}) or {}).items()},
+        metric_visibility={key: bool(value) for key, value in (payload.get("metric_visibility", {}) or {}).items()},
+        finished=bool(payload.get("finished", False)),
+        started=bool(payload.get("started", False)),
+        finished_at=float(payload["finished_at"]) if payload.get("finished_at") is not None else None,
+        final_summary={key: str(value) for key, value in (payload.get("final_summary", {}) or {}).items()},
+    )
+
+
+def write_dashboard_state(path: Path, state: DashboardLiveState) -> None:
+    """Persist a snapshot atomically so the Textual subprocess can poll it safely."""
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp_path = path.with_name(f"{path.name}.tmp")
+    payload = _state_to_payload(state)
+    temp_path.write_text(json.dumps(payload, ensure_ascii=True), encoding="utf-8")
+    temp_path.replace(path)
+
+
+def read_dashboard_state(path: Path) -> DashboardLiveState:
+    """Load the latest snapshot from disk, tolerating startup races."""
+
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (FileNotFoundError, json.JSONDecodeError):
+        return DashboardLiveState()
+    return _state_from_payload(payload)
+
+
 class LiveTrainingDashboardApp(App[None]):
     """Whole-page terminal dashboard backed by live trainer state."""
 
     CSS = TrainingDashboardApp.CSS
 
-    def __init__(self, controller: DashboardStateController, *, refresh_hz: float = 6.0, exit_delay: float = 1.0) -> None:
+    def __init__(self, snapshot_provider, *, refresh_hz: float = 6.0, exit_delay: float = 1.0) -> None:
         super().__init__()
-        self.controller = controller
+        self.snapshot_provider = snapshot_provider
         self.refresh_hz = refresh_hz
         self.exit_delay = exit_delay
 
@@ -607,7 +684,7 @@ class LiveTrainingDashboardApp(App[None]):
         self.refresh_from_state()
 
     def refresh_from_state(self) -> None:
-        snapshot = self.controller.snapshot()
+        snapshot = self.snapshot_provider()
         self.query_one("#run-meta-body", Static).update(
             "\n".join(
                 [
@@ -704,7 +781,9 @@ class TextualTrainerDisplay(TrainerDisplay):
         self.exit_delay = exit_delay
         self.controller = DashboardStateController(recent_limit=recent_limit)
         self._fallback = TrainerDisplay(config)
-        self._thread: threading.Thread | None = None
+        self._process: subprocess.Popen[str] | None = None
+        self._state_dir: tempfile.TemporaryDirectory[str] | None = None
+        self._state_file: Path | None = None
         self._use_fallback_only = not sys.stdout.isatty()
 
     def configure_metric_visibility(self, visibility: dict[str, bool] | None) -> None:
@@ -713,19 +792,31 @@ class TextualTrainerDisplay(TrainerDisplay):
         self.controller.set_metric_visibility(self._metric_visibility)
 
     def _ensure_app_started(self) -> None:
-        if self._use_fallback_only or self._thread is not None:
+        if self._use_fallback_only or self._process is not None:
             return
-
-        def run_app() -> None:
-            LiveTrainingDashboardApp(
-                self.controller,
-                refresh_hz=self.refresh_hz,
-                exit_delay=self.exit_delay,
-            ).run()
-
-        self._thread = threading.Thread(target=run_app, name="autoencoders-textual-dashboard", daemon=True)
-        self._thread.start()
+        if self._state_dir is None:
+            self._state_dir = tempfile.TemporaryDirectory(prefix="autoencoders-textual-")
+            self._state_file = Path(self._state_dir.name) / "dashboard-state.json"
+        assert self._state_file is not None
+        self._publish_snapshot()
+        command = [
+            sys.executable,
+            "-m",
+            "autoencoders.training.textual_dashboard",
+            "--state-file",
+            str(self._state_file),
+            "--refresh-hz",
+            str(self.refresh_hz),
+            "--exit-delay",
+            str(self.exit_delay),
+        ]
+        self._process = subprocess.Popen(command)
         time.sleep(0.15)
+
+    def _publish_snapshot(self) -> None:
+        if self._use_fallback_only or self._state_file is None:
+            return
+        write_dashboard_state(self._state_file, self.controller.snapshot())
 
     def log_run_start(self, *, model_name: str, dataset_name: str, device: str, epoch_budget: str) -> None:
         if self._use_fallback_only:
@@ -743,6 +834,7 @@ class TextualTrainerDisplay(TrainerDisplay):
             epoch_budget=epoch_budget,
         )
         self._ensure_app_started()
+        self._publish_snapshot()
 
     def log_batch_progress(
         self,
@@ -769,6 +861,7 @@ class TextualTrainerDisplay(TrainerDisplay):
             total_batches=total_batches,
             metrics=metrics,
         )
+        self._publish_snapshot()
 
     def _pair_text(self, epoch_metrics: dict[str, float | int], metric_name: str, *, fmt: str) -> str:
         train_key = f"train_{metric_name}"
@@ -850,6 +943,7 @@ class TextualTrainerDisplay(TrainerDisplay):
         self.controller.record_epoch_row(
             row=self._build_recent_row(state="EVAL", marker="eval", epoch_label=epoch_label, epoch_metrics=epoch_metrics),
         )
+        self._publish_snapshot()
 
     def log_best_epoch(
         self,
@@ -873,6 +967,7 @@ class TextualTrainerDisplay(TrainerDisplay):
             row=self._build_recent_row(state="BEST", marker=metric_name, epoch_label=epoch_label, epoch_metrics=epoch_metrics),
             best_rows=best_rows,
         )
+        self._publish_snapshot()
 
     def log_run_end(
         self,
@@ -902,9 +997,22 @@ class TextualTrainerDisplay(TrainerDisplay):
                 "output_dir": str(output_dir),
             }
         )
-        if self._thread is not None:
-            self._thread.join(timeout=max(self.exit_delay + 0.5, 1.5))
-            self._thread = None
+        self._publish_snapshot()
+        if self._process is not None:
+            try:
+                self._process.wait(timeout=max(self.exit_delay + 1.0, 2.0))
+            except subprocess.TimeoutExpired:
+                self._process.terminate()
+                try:
+                    self._process.wait(timeout=1.0)
+                except subprocess.TimeoutExpired:
+                    self._process.kill()
+                    self._process.wait(timeout=1.0)
+            self._process = None
+        if self._state_dir is not None:
+            self._state_dir.cleanup()
+            self._state_dir = None
+            self._state_file = None
         self._fallback.log_run_end(
             test_metrics=test_metrics,
             output_dir=output_dir,
@@ -931,3 +1039,43 @@ def run_textual_training_dashboard() -> None:
     """Run the full-screen Textual dashboard demo."""
 
     TrainingDashboardApp().run()
+
+
+def run_textual_dashboard_from_state_file(
+    state_file: str | os.PathLike[str],
+    *,
+    refresh_hz: float = 6.0,
+    exit_delay: float = 1.0,
+) -> None:
+    """Run the live dashboard by polling snapshots from a state file."""
+
+    state_path = Path(state_file)
+    LiveTrainingDashboardApp(
+        lambda: read_dashboard_state(state_path),
+        refresh_hz=refresh_hz,
+        exit_delay=exit_delay,
+    ).run()
+
+
+def _parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Run the autoencoders Textual dashboard.")
+    parser.add_argument("--state-file", type=str, default=None, help="JSON snapshot file produced by the trainer.")
+    parser.add_argument("--refresh-hz", type=float, default=6.0, help="Refresh rate for state polling.")
+    parser.add_argument("--exit-delay", type=float, default=1.0, help="Delay before the dashboard exits after training ends.")
+    return parser.parse_args()
+
+
+def main() -> None:
+    args = _parse_args()
+    if args.state_file:
+        run_textual_dashboard_from_state_file(
+            args.state_file,
+            refresh_hz=args.refresh_hz,
+            exit_delay=args.exit_delay,
+        )
+        return
+    run_textual_training_dashboard()
+
+
+if __name__ == "__main__":
+    main()
