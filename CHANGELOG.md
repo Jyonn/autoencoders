@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.3 - 2026-05-19
+
+- Display `collision_rate` by default in quantized trainer evaluation logs under the short name `coll`.
+- Added fine-grained `trainer.display_metrics` toggles so YAML configs can hide or show individual evaluation metrics by short name.
+- Aligned `save_best_by` with the same displayed metric short names used in logs, without fallback aliases.
+- Documented the full evaluation metric short-name list in MkDocs and annotated every example YAML with the available evaluation metrics and display-toggle usage.
+
 ## 0.4.2 - 2026-05-19
 
 - Added support for evaluating vector-quantized models on full shared splits, so `train`, `validation`, and `test` can all point at the full dataset when desired.
