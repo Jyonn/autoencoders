@@ -260,11 +260,8 @@ class AETrainer:
                     self.model.save_pretrained(best_output_dirs[metric_name])
                     improved_metrics.append(metric_name)
 
-            improved = "loss" in improved_metrics
-
             if improved_metrics:
-                if improved:
-                    epochs_without_improvement = 0
+                epochs_without_improvement = 0
                 self.display.clear_live_line()
                 for metric_name in improved_metrics:
                     self.display.log_best_epoch(

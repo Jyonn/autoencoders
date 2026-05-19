@@ -224,7 +224,7 @@ class AutoencoderTrainerTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             args = TrainingArguments(
                 output_dir=tmpdir,
-                epochs=0,
+                epochs=4,
                 patience=2,
                 learning_rate=1e-3,
                 batch_size=6,
@@ -287,6 +287,52 @@ class AutoencoderTrainerTest(unittest.TestCase):
             self.assertAlmostEqual(metrics["best_validation_metrics"]["commit"], 1.0)
             self.assertTrue((Path(tmpdir) / "best" / "config.json").exists())
             self.assertTrue((Path(tmpdir) / "best-commit" / "config.json").exists())
+
+    def test_patience_resets_when_any_best_metric_improves(self) -> None:
+        config = AutoencoderConfig(latent_dim=4, hidden_dims=[6])
+        model = AutoencoderModel(config=config, **build_mlp_backbone_kwargs_from_model_config(config, feature_dim=8))
+        dataloaders = build_dataset_loaders()
+
+        class ScriptedTrainer(AETrainer):
+            def __init__(self, *args, **kwargs) -> None:
+                super().__init__(*args, **kwargs)
+                self.validation_metrics_sequence = iter(
+                    [
+                        {"loss": 5.0, "commitment_loss": 2.0},
+                        {"loss": 5.1, "commitment_loss": 1.5},
+                        {"loss": 5.2, "commitment_loss": 1.0},
+                        {"loss": 5.3, "commitment_loss": 0.8},
+                    ]
+                )
+                self.test_metrics = {"loss": 3.5, "commitment_loss": 0.7}
+
+            def train_epoch(self, dataloader) -> dict[str, float]:
+                return {"loss": 1.0, "commitment_loss": 0.5}
+
+            def evaluate(self, dataloader) -> dict[str, float]:
+                try:
+                    return next(self.validation_metrics_sequence)
+                except StopIteration:
+                    return self.test_metrics
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            args = TrainingArguments(
+                output_dir=tmpdir,
+                epochs=4,
+                patience=2,
+                learning_rate=1e-3,
+                batch_size=6,
+                device="cpu",
+                seed=123,
+                save_best_by=["loss", "commit"],
+            )
+            trainer = ScriptedTrainer(model=model, args=args)
+            metrics = trainer.fit(dataloaders)
+
+            self.assertFalse(metrics["stopped_early"])
+            self.assertEqual(metrics["epochs_completed"], 4)
+            self.assertEqual(metrics["best_epochs_by_metric"]["loss"], 1)
+            self.assertEqual(metrics["best_epochs_by_metric"]["commit"], 4)
 
     def test_trainer_supports_metric_directions_and_normalizes_codes_to_usage(self) -> None:
         config = AutoencoderConfig(latent_dim=4, hidden_dims=[6])
