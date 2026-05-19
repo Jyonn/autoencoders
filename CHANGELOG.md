@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.1 - 2026-05-20
+
+- Fixed the `Textual` training dashboard backend so it no longer starts the UI in a worker thread on Linux.
+- Moved the live terminal dashboard to a subprocess-backed architecture, with the trainer publishing JSON state snapshots and the `Textual` app polling them safely from a process main thread.
+- Preserved the full-screen TUI experience while keeping the existing non-TTY fallback and trainer integration semantics unchanged.
+
 ## 0.6.0 - 2026-05-20
 
 - Added an optional full-screen `Textual` training dashboard backend, including live run metadata, progress, quantizer health, recent evaluation frames, and a per-metric best ledger.
