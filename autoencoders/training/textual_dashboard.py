@@ -186,8 +186,15 @@ class TrainingDashboardApp(App[None]):
 
     #topbar, #midbar, #mainbar {
         layout: horizontal;
-        height: auto;
         margin-bottom: 1;
+    }
+
+    #topbar {
+        height: 12;
+    }
+
+    #midbar {
+        height: 8;
     }
 
     #mainbar {
@@ -199,6 +206,7 @@ class TrainingDashboardApp(App[None]):
         background: #0d171d 80%;
         padding: 1 2;
         margin-right: 1;
+        height: 100%;
     }
 
     #mainbar Board:last-child,
@@ -209,22 +217,18 @@ class TrainingDashboardApp(App[None]):
 
     #hero {
         width: 2fr;
-        min-height: 11;
     }
 
     #run-meta {
         width: 1fr;
-        min-height: 11;
     }
 
     #progress-board {
         width: 2fr;
-        min-height: 9;
     }
 
     #health-board {
         width: 1fr;
-        min-height: 9;
     }
 
     #history-board {

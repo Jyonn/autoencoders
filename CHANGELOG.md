@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.2 - 2026-05-20
+
+- Fixed the `Textual` training dashboard layout so the top hero row no longer expands to fill the screen and hide the lower progress, health, history, and best-metric panels.
+- Gave the live dashboard explicit row sizing and full-height panel behavior so the full-screen TUI remains visible and usable across real terminal environments.
+
 ## 0.6.1 - 2026-05-20
 
 - Fixed the `Textual` training dashboard backend so it no longer starts the UI in a worker thread on Linux.
