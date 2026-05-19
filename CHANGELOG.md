@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.2 - 2026-05-19
+
+- Consolidated best-epoch logging so each epoch prints at most one `BEST` line, even when multiple tracked validation metrics improve together.
+- Made `BEST` summaries keep a fixed metric display order instead of reordering metrics around the winning target.
+- Normalized best-metric tags to a fixed-width five-character format such as `<loss >`, `<coll >`, or `<multi>`.
+
 ## 0.5.1 - 2026-05-19
 
 - Refined trainer best-epoch display so the `BEST` label and the winning metric tag are visually separated, with labels such as `BEST <loss>` and `BEST <commit>`.
