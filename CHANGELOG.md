@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 - 2026-05-20
+
+- Added an optional full-screen `Textual` training dashboard backend, including live run metadata, progress, quantizer health, recent evaluation frames, and a per-metric best ledger.
+- Added `trainer.display_backend`, `trainer.textual_refresh_hz`, and `trainer.textual_exit_delay` so YAML-driven runs can choose between the classic CLI logger and the new terminal UI.
+- Added a standalone dashboard demo launcher and updated MkDocs training/configuration documentation for the new terminal display mode.
+- Refreshed the browser showcase page for training-log layout exploration and kept the terminal UI feature guarded by a safe non-TTY fallback.
+
 ## 0.5.2 - 2026-05-19
 
 - Consolidated best-epoch logging so each epoch prints at most one `BEST` line, even when multiple tracked validation metrics improve together.
