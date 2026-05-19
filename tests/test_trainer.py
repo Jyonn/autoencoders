@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import json
+import io
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 
 import torch
@@ -405,6 +407,21 @@ class AutoencoderTrainerTest(unittest.TestCase):
 
         with self.assertRaisesRegex(ValueError, "progress_width"):
             TrainerDisplayConfig(progress_width=0)
+
+    def test_display_labels_best_logs_with_metric_name(self) -> None:
+        display = TrainerDisplay()
+        buffer = io.StringIO()
+        with redirect_stdout(buffer):
+            display.log_best_epoch(
+                epoch_label="002/004",
+                epoch_metrics={
+                    "validation_loss": 1.2,
+                    "validation_commitment_loss": 0.4,
+                },
+                metric_name="commit",
+            )
+        output = buffer.getvalue()
+        self.assertIn("BEST commit", output)
 
     def test_base_trainer_tracks_effective_kl_weight_for_vae_models(self) -> None:
         config = VariationalAutoencoderConfig(

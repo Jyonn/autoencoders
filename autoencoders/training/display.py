@@ -256,7 +256,12 @@ class TrainerDisplay:
                 exclude_short_names={metric_name},
             )
         )
-        self._print_log("BEST", self._join_segments(*parts), fg=self.config.best_label_fg, bg=self.config.best_label_bg)
+        self._print_log(
+            f"BEST {metric_name}",
+            self._join_segments(*parts),
+            fg=self.config.best_label_fg,
+            bg=self.config.best_label_bg,
+        )
 
     def log_run_end(
         self,
