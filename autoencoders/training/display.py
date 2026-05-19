@@ -236,30 +236,19 @@ class TrainerDisplay:
         metric_name: str = "loss",
     ) -> None:
         metric_key = self.resolve_metric_key(metric_name)
-        parts = [style(epoch_label, fg=self.config.epoch_index_fg, bold=True)]
-        if metric_name == "codes":
-            if "validation_active_codes" not in epoch_metrics or "validation_codebook_size" not in epoch_metrics:
-                raise KeyError("BEST logging for 'codes' requires validation_active_codes and validation_codebook_size.")
-            parts.append(
-                self.format_metric(
-                    "codes",
-                    f"{int(epoch_metrics['validation_active_codes'])}/{int(epoch_metrics['validation_codebook_size'])}",
-                    value_fg=self.config.meta_value_fg,
-                )
-            )
-        else:
-            format_spec = next(
-                spec_format
-                for metric_key_name, short_name, _color_attr, spec_format in SCALAR_METRIC_SPECS
-                if short_name == metric_name
-            )
-            parts.append(
-                self.format_metric(
-                    metric_name,
-                    format(float(epoch_metrics[f"validation_{metric_key}"]), format_spec),
-                    value_fg=self.config.metric_value_fg,
-                )
-            )
+        format_spec = next(
+            spec_format
+            for metric_key_name, short_name, _color_attr, spec_format in SCALAR_METRIC_SPECS
+            if short_name == metric_name
+        )
+        parts = [
+            style(epoch_label, fg=self.config.epoch_index_fg, bold=True),
+            self.format_metric(
+                metric_name,
+                format(float(epoch_metrics[f"validation_{metric_key}"]), format_spec),
+                value_fg=self.config.metric_value_fg,
+            ),
+        ]
         parts.extend(
             self._summary_metric_segments(
                 epoch_metrics,

@@ -286,7 +286,7 @@ class AutoencoderTrainerTest(unittest.TestCase):
             self.assertTrue((Path(tmpdir) / "best" / "config.json").exists())
             self.assertTrue((Path(tmpdir) / "best-commit" / "config.json").exists())
 
-    def test_trainer_supports_metric_directions_and_special_codes_checkpoint(self) -> None:
+    def test_trainer_supports_metric_directions_and_normalizes_codes_to_usage(self) -> None:
         config = AutoencoderConfig(latent_dim=4, hidden_dims=[6])
         model = AutoencoderModel(config=config, **build_mlp_backbone_kwargs_from_model_config(config, feature_dim=8))
         dataloaders = build_dataset_loaders()
@@ -370,17 +370,15 @@ class AutoencoderTrainerTest(unittest.TestCase):
             trainer = ScriptedTrainer(model=model, args=args)
             metrics = trainer.fit(dataloaders)
 
-            self.assertEqual(metrics["best_epochs_by_metric"]["codes"], 2)
+            self.assertEqual(args.save_best_by, ["usage", "ppl", "coll", "recon"])
             self.assertEqual(metrics["best_epochs_by_metric"]["usage"], 2)
             self.assertEqual(metrics["best_epochs_by_metric"]["ppl"], 2)
             self.assertEqual(metrics["best_epochs_by_metric"]["coll"], 2)
             self.assertEqual(metrics["best_epochs_by_metric"]["recon"], 2)
-            self.assertAlmostEqual(metrics["best_validation_metrics"]["codes"], 14.0)
             self.assertAlmostEqual(metrics["best_validation_metrics"]["usage"], 0.44)
             self.assertAlmostEqual(metrics["best_validation_metrics"]["ppl"], 7.5)
             self.assertAlmostEqual(metrics["best_validation_metrics"]["coll"], 0.30)
             self.assertAlmostEqual(metrics["best_validation_metrics"]["recon"], 3.8)
-            self.assertTrue((Path(tmpdir) / "best-codes" / "config.json").exists())
             self.assertTrue((Path(tmpdir) / "best-usage" / "config.json").exists())
             self.assertTrue((Path(tmpdir) / "best-ppl" / "config.json").exists())
             self.assertTrue((Path(tmpdir) / "best-coll" / "config.json").exists())

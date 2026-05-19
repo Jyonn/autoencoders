@@ -13,7 +13,8 @@ from ..data.base import DatasetLoaders
 from ..function import resolve_device, set_seed
 from .display import DISPLAY_METRIC_KEY_BY_SHORT_NAME, SUPPORTED_DISPLAY_METRICS, TrainerDisplay, TrainerDisplayConfig
 
-MAXIMIZE_SAVE_BEST_METRICS = {"codes", "usage", "ppl"}
+MAXIMIZE_SAVE_BEST_METRICS = {"usage", "ppl"}
+SAVE_BEST_METRIC_ALIASES = {"codes": "usage"}
 
 class TrainingConfig:
     """High-level settings for autoencoder training runs."""
@@ -65,6 +66,7 @@ class TrainingConfig:
         metrics = [value] if isinstance(value, str) else list(value)
         normalized: list[str] = []
         for metric_name in metrics:
+            metric_name = SAVE_BEST_METRIC_ALIASES.get(metric_name, metric_name)
             if metric_name not in normalized:
                 normalized.append(metric_name)
         return normalized
