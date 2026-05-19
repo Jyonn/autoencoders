@@ -107,6 +107,35 @@ trainer:
 
 `display_metrics` and `save_best_by` both use the same short names listed above.
 
+## Full-screen terminal dashboard
+
+The trainer now supports a `Textual`-based full-screen terminal dashboard in addition to the default streaming CLI logger.
+
+Use these trainer fields:
+
+- `display_backend`: `cli` or `textual`
+- `textual_refresh_hz`: refresh cadence for the live dashboard
+- `textual_exit_delay`: how long the dashboard remains visible after training finishes before exiting
+
+Example:
+
+```yaml
+trainer:
+  output_dir: artifacts/mind/rqvae
+  epochs: ${epoch:40}$
+  batch_size: ${batch_size:5000}$
+  learning_rate: ${lr:0.001}$
+  display_backend: textual
+  textual_refresh_hz: 6.0
+  textual_exit_delay: 1.0
+```
+
+Notes:
+
+- `textual` mode is intended for real interactive terminals.
+- In non-TTY environments, such as redirected output or tests, it safely falls back to the standard CLI logger.
+- The full-screen dashboard keeps the current run, recent evaluation frames, and per-metric best epochs on one page instead of overwriting a single terminal line.
+
 ## Family-specific trainers
 
 - `AETrainer`

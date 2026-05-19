@@ -154,6 +154,12 @@ class AutoencoderTrainerTest(unittest.TestCase):
             TrainingArguments(output_dir="unused", optimizer_name="bogus")
         with self.assertRaisesRegex(ValueError, "lr_scheduler_type"):
             TrainingArguments(output_dir="unused", lr_scheduler_type="bogus")
+        with self.assertRaisesRegex(ValueError, "display_backend"):
+            TrainingArguments(output_dir="unused", display_backend="bogus")
+        with self.assertRaisesRegex(ValueError, "textual_refresh_hz"):
+            TrainingArguments(output_dir="unused", textual_refresh_hz=0.0)
+        with self.assertRaisesRegex(ValueError, "textual_exit_delay"):
+            TrainingArguments(output_dir="unused", textual_exit_delay=-1.0)
         with self.assertRaisesRegex(ValueError, "grad_clip_norm"):
             TrainingArguments(output_dir="unused", grad_clip_norm=0.0)
         with self.assertRaisesRegex(ValueError, "epochs must be finite"):
@@ -190,6 +196,26 @@ class AutoencoderTrainerTest(unittest.TestCase):
 
             self.assertIsInstance(trainer.optimizer, torch.optim.AdamW)
             self.assertLess(trainer.optimizer.param_groups[0]["lr"], args.learning_rate)
+
+    def test_trainer_can_select_textual_backend_and_fall_back_when_not_a_tty(self) -> None:
+        config = AutoencoderConfig(latent_dim=4, hidden_dims=[6])
+        model = AutoencoderModel(config=config, **build_mlp_backbone_kwargs_from_model_config(config, feature_dim=8))
+        dataloaders = build_dataset_loaders()
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            args = TrainingArguments(
+                output_dir=tmpdir,
+                epochs=1,
+                device="cpu",
+                display_backend="textual",
+            )
+            trainer = AETrainer(model=model, args=args)
+            buffer = io.StringIO()
+            with redirect_stdout(buffer):
+                metrics = trainer.fit(dataloaders, metadata={"dataset": "dummy", "model": "ae"})
+
+            self.assertIn("best_validation_loss", metrics)
+            self.assertIn("RUN", buffer.getvalue())
 
     def test_trainer_stops_early_when_patience_is_reached(self) -> None:
         config = AutoencoderConfig(latent_dim=4, hidden_dims=[6])

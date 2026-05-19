@@ -36,6 +36,9 @@ class TrainingConfig:
         seed: int = 42,
         save_best_by: str | list[str] = "loss",
         display_metrics: dict[str, bool] | None = None,
+        display_backend: str = "cli",
+        textual_refresh_hz: float = 6.0,
+        textual_exit_delay: float = 1.0,
         show_only_best_epochs: bool = True,
         advice: bool = False,
         **kwargs,
@@ -55,6 +58,9 @@ class TrainingConfig:
         self.seed = seed
         self.save_best_by = self._normalize_save_best_by(save_best_by)
         self.display_metrics = dict(display_metrics or {})
+        self.display_backend = display_backend
+        self.textual_refresh_hz = textual_refresh_hz
+        self.textual_exit_delay = textual_exit_delay
         self.show_only_best_epochs = show_only_best_epochs
         self.advice = advice
         for key, value in kwargs.items():
@@ -92,6 +98,12 @@ class TrainingConfig:
             raise ValueError("lr_scheduler_type must be one of: 'none', 'constant', 'linear', 'cosine'.")
         if self.epochs == 0 and self.lr_scheduler_type in {"linear", "cosine"}:
             raise ValueError("epochs must be finite when using a linear or cosine scheduler.")
+        if self.display_backend not in {"cli", "textual"}:
+            raise ValueError("display_backend must be one of: 'cli', 'textual'.")
+        if self.textual_refresh_hz <= 0:
+            raise ValueError("textual_refresh_hz must be greater than 0.")
+        if self.textual_exit_delay < 0:
+            raise ValueError("textual_exit_delay must be greater than or equal to 0.")
         if not self.save_best_by:
             raise ValueError("save_best_by must contain at least one metric name.")
         if any(not isinstance(metric_name, str) or not metric_name for metric_name in self.save_best_by):
@@ -178,8 +190,10 @@ class AETrainer:
         self.args = args
         if isinstance(display, TrainerDisplay):
             self.display = display
+        elif display is not None and not isinstance(display, TrainerDisplayConfig):
+            self.display = display
         else:
-            self.display = TrainerDisplay(display)
+            self.display = self._build_display(display)
         self.display.configure_metric_visibility(args.display_metrics)
         self.current_epoch = 0
         self.global_step = 0
@@ -191,6 +205,17 @@ class AETrainer:
             self.model.parameters(),
             lr=args.learning_rate,
         )
+
+    def _build_display(self, display: TrainerDisplayConfig | None) -> TrainerDisplay:
+        if self.args.display_backend == "textual":
+            from .textual_dashboard import TextualTrainerDisplay
+
+            return TextualTrainerDisplay(
+                config=display,
+                refresh_hz=self.args.textual_refresh_hz,
+                exit_delay=self.args.textual_exit_delay,
+            )
+        return TrainerDisplay(display)
 
     def train_epoch(self, dataloader) -> dict[str, float]:
         self.model.train()
@@ -267,6 +292,7 @@ class AETrainer:
                     epoch_label=self.format_epoch_label(),
                     epoch_metrics=epoch_metrics,
                     metric_name=improved_metrics[0] if len(improved_metrics) == 1 else "multi",
+                    improved_metrics=improved_metrics,
                 )
             else:
                 if self.args.show_only_best_epochs:

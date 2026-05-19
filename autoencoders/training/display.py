@@ -234,6 +234,7 @@ class TrainerDisplay:
         epoch_label: str,
         epoch_metrics: dict[str, float | int],
         metric_name: str = "loss",
+        improved_metrics: list[str] | None = None,
     ) -> None:
         parts = [style(epoch_label, fg=self.config.epoch_index_fg, bold=True)]
         parts.extend(
