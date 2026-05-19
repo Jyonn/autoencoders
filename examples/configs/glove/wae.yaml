@@ -27,6 +27,13 @@ decoder:
     use_bias: true
 
 trainer:
+  # evaluate metric short names:
+  # loss, recon, sparse, topk, kl-sparse, contract, mmd, adv, disc,
+  # commit, book, kl, free-kl, codes, usage, ppl, dead, coll
+  # display_metrics toggles any short name above; omitted names default to true.
+  display_metrics:
+    coll: true
+    # commit: false
   output_dir: artifacts/glove/wae
   validation_ratio: 0.1
   test_ratio: 0.1

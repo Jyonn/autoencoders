@@ -158,6 +158,12 @@ class AutoencoderTrainerTest(unittest.TestCase):
             TrainingArguments(output_dir="unused", epochs=0, patience=1, lr_scheduler_type="linear")
         with self.assertRaisesRegex(ValueError, "save_best_by must contain at least one metric name"):
             TrainingArguments(output_dir="unused", save_best_by=[])
+        with self.assertRaisesRegex(ValueError, "unsupported metric 'bogus'"):
+            TrainingArguments(output_dir="unused", save_best_by=["loss", "bogus"])
+        with self.assertRaisesRegex(ValueError, "unsupported metric 'bogus'"):
+            TrainingArguments(output_dir="unused", display_metrics={"bogus": False})
+        with self.assertRaisesRegex(ValueError, "display_metrics values must be booleans"):
+            TrainingArguments(output_dir="unused", display_metrics={"commit": 0})
 
     def test_trainer_supports_optimizer_scheduler_and_grad_clip(self) -> None:
         config = AutoencoderConfig(latent_dim=4, hidden_dims=[6])
@@ -233,16 +239,16 @@ class AutoencoderTrainerTest(unittest.TestCase):
                 super().__init__(*args, **kwargs)
                 self.validation_metrics_sequence = iter(
                     [
-                        {"loss": 5.0, "commit": 2.0},
-                        {"loss": 4.5, "commit": 1.5},
-                        {"loss": 4.8, "commit": 1.0},
-                        {"loss": 4.7, "commit": 1.2},
+                        {"loss": 5.0, "commitment_loss": 2.0},
+                        {"loss": 4.5, "commitment_loss": 1.5},
+                        {"loss": 4.8, "commitment_loss": 1.0},
+                        {"loss": 4.7, "commitment_loss": 1.2},
                     ]
                 )
-                self.test_metrics = {"loss": 3.5, "commit": 0.9}
+                self.test_metrics = {"loss": 3.5, "commitment_loss": 0.9}
 
             def train_epoch(self, dataloader) -> dict[str, float]:
-                return {"loss": 1.0, "commit": 0.5}
+                return {"loss": 1.0, "commitment_loss": 0.5}
 
             def evaluate(self, dataloader) -> dict[str, float]:
                 try:

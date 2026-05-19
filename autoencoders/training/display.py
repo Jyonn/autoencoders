@@ -7,6 +7,30 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+SCALAR_METRIC_SPECS: list[tuple[str, str, str, str]] = [
+    ("loss", "loss", "metric_value_fg", ".4f"),
+    ("reconstruction_loss", "recon", "recon_value_fg", ".4f"),
+    ("sparsity_loss", "sparse", "sparse_value_fg", ".4f"),
+    ("topk_sparsity", "topk", "sparse_value_fg", ".4f"),
+    ("kl_sparsity_loss", "kl-sparse", "sparse_value_fg", ".4f"),
+    ("contractive_loss", "contract", "contractive_value_fg", ".4f"),
+    ("mmd_loss", "mmd", "mmd_value_fg", ".4f"),
+    ("adversarial_loss", "adv", "adversarial_value_fg", ".4f"),
+    ("discriminator_loss", "disc", "discriminator_value_fg", ".4f"),
+    ("commitment_loss", "commit", "commitment_value_fg", ".4f"),
+    ("codebook_loss", "book", "codebook_value_fg", ".4f"),
+    ("kl_loss", "kl", "kl_value_fg", ".4f"),
+    ("free_bits_kl_loss", "free-kl", "free_kl_value_fg", ".4f"),
+    ("codebook_usage_ratio", "usage", "meta_value_fg", ".3f"),
+    ("codebook_perplexity", "ppl", "meta_value_fg", ".2f"),
+    ("dead_code_ratio", "dead", "meta_value_fg", ".3f"),
+    ("collision_rate", "coll", "meta_value_fg", ".3f"),
+]
+SPECIAL_METRIC_NAMES = {"codes"}
+DISPLAY_METRIC_KEY_BY_SHORT_NAME = {short_name: metric_name for metric_name, short_name, _, _ in SCALAR_METRIC_SPECS}
+DISPLAY_METRIC_KEY_BY_SHORT_NAME["codes"] = "active_codes"
+SUPPORTED_DISPLAY_METRICS = set(DISPLAY_METRIC_KEY_BY_SHORT_NAME)
+
 
 ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
 RESET = "\033[0m"
@@ -148,6 +172,13 @@ class TrainerDisplay:
     def __init__(self, config: TrainerDisplayConfig | None = None) -> None:
         self.config = config or TrainerDisplayConfig()
         self._last_live_line_length = 0
+        self._metric_visibility: dict[str, bool] = {}
+
+    def configure_metric_visibility(self, visibility: dict[str, bool] | None) -> None:
+        self._metric_visibility = dict(visibility or {})
+
+    def should_display_metric(self, short_name: str) -> bool:
+        return self._metric_visibility.get(short_name, True)
 
     def log_run_start(self, *, model_name: str, dataset_name: str, device: str, epoch_budget: str) -> None:
         self._print_log(
@@ -179,30 +210,8 @@ class TrainerDisplay:
             style(phase.upper(), fg=self.config.phase_fg, bg=self.config.phase_bg, bold=True),
             style(f"{batch_index:>3}/{total_batches:<3}", fg=self.config.batch_index_fg, bold=True),
             style(bar, fg=self.config.progress_fg, bold=True),
-            self.format_metric("loss", f"{metrics['loss']:.4f}", value_fg=self.config.metric_value_fg),
         ]
-        if "reconstruction_loss" in metrics:
-            parts.append(self.format_metric("recon", f"{metrics['reconstruction_loss']:.4f}", value_fg=self.config.recon_value_fg))
-        if "sparsity_loss" in metrics:
-            parts.append(self.format_metric("sparse", f"{metrics['sparsity_loss']:.4f}", value_fg=self.config.sparse_value_fg))
-        if "topk_sparsity" in metrics:
-            parts.append(self.format_metric("topk", f"{metrics['topk_sparsity']:.4f}", value_fg=self.config.sparse_value_fg))
-        if "kl_sparsity_loss" in metrics:
-            parts.append(self.format_metric("kl-sparse", f"{metrics['kl_sparsity_loss']:.4f}", value_fg=self.config.sparse_value_fg))
-        if "contractive_loss" in metrics:
-            parts.append(self.format_metric("contract", f"{metrics['contractive_loss']:.4f}", value_fg=self.config.contractive_value_fg))
-        if "mmd_loss" in metrics:
-            parts.append(self.format_metric("mmd", f"{metrics['mmd_loss']:.4f}", value_fg=self.config.mmd_value_fg))
-        if "adversarial_loss" in metrics:
-            parts.append(self.format_metric("adv", f"{metrics['adversarial_loss']:.4f}", value_fg=self.config.adversarial_value_fg))
-        if "discriminator_loss" in metrics:
-            parts.append(self.format_metric("disc", f"{metrics['discriminator_loss']:.4f}", value_fg=self.config.discriminator_value_fg))
-        if "commitment_loss" in metrics:
-            parts.append(self.format_metric("commit", f"{metrics['commitment_loss']:.4f}", value_fg=self.config.commitment_value_fg))
-        if "codebook_loss" in metrics:
-            parts.append(self.format_metric("book", f"{metrics['codebook_loss']:.4f}", value_fg=self.config.codebook_value_fg))
-        if "kl_loss" in metrics:
-            parts.append(self.format_metric("kl", f"{metrics['kl_loss']:.4f}", value_fg=self.config.kl_value_fg))
+        parts.extend(self._scalar_metric_segments(metrics))
         self.write_live_line(self._join_segments(*parts))
 
     def log_epoch_summary(self, *, epoch_label: str, epoch_metrics: dict[str, float | int], persist: bool) -> None:
@@ -226,11 +235,27 @@ class TrainerDisplay:
         epoch_metrics: dict[str, float | int],
         metric_name: str = "loss",
     ) -> None:
+        metric_key = self.resolve_metric_key(metric_name)
+        format_spec = next(
+            spec_format
+            for metric_key_name, short_name, _color_attr, spec_format in SCALAR_METRIC_SPECS
+            if short_name == metric_name
+        )
         parts = [
             style(epoch_label, fg=self.config.epoch_index_fg, bold=True),
-            self.format_metric(metric_name, f"{float(epoch_metrics[f'validation_{metric_name}']):.4f}", value_fg=self.config.metric_value_fg),
+            self.format_metric(
+                metric_name,
+                format(float(epoch_metrics[f"validation_{metric_key}"]), format_spec),
+                value_fg=self.config.metric_value_fg,
+            ),
         ]
-        parts.extend(self._summary_metric_segments(epoch_metrics, train_validation=False))
+        parts.extend(
+            self._summary_metric_segments(
+                epoch_metrics,
+                train_validation=False,
+                exclude_short_names={metric_name},
+            )
+        )
         self._print_log("BEST", self._join_segments(*parts), fg=self.config.best_label_fg, bg=self.config.best_label_bg)
 
     def log_run_end(
@@ -291,36 +316,33 @@ class TrainerDisplay:
         epoch_metrics: dict[str, float | int],
         *,
         train_validation: bool,
+        exclude_short_names: set[str] | None = None,
     ) -> list[str]:
+        excluded_labels = exclude_short_names or set()
         if train_validation:
-            def value(name: str) -> str:
-                return f"{float(epoch_metrics[f'train_{name}']):.4f}/{float(epoch_metrics[f'validation_{name}']):.4f}"
             prefix = "validation_"
         else:
-            def value(name: str) -> str:
-                return f"{float(epoch_metrics[f'validation_{name}']):.4f}"
             prefix = "validation_"
 
         parts: list[str] = []
-        pairs = [
-            ("reconstruction_loss", "recon", self.config.recon_value_fg),
-            ("sparsity_loss", "sparse", self.config.sparse_value_fg),
-            ("topk_sparsity", "topk", self.config.sparse_value_fg),
-            ("kl_sparsity_loss", "kl-sparse", self.config.sparse_value_fg),
-            ("contractive_loss", "contract", self.config.contractive_value_fg),
-            ("mmd_loss", "mmd", self.config.mmd_value_fg),
-            ("adversarial_loss", "adv", self.config.adversarial_value_fg),
-            ("discriminator_loss", "disc", self.config.discriminator_value_fg),
-            ("commitment_loss", "commit", self.config.commitment_value_fg),
-            ("codebook_loss", "book", self.config.codebook_value_fg),
-            ("kl_loss", "kl", self.config.kl_value_fg),
-            ("free_bits_kl_loss", "free-kl", self.config.free_kl_value_fg),
-        ]
-        for metric_name, label, color in pairs:
+        for metric_name, label, color_attr, format_spec in SCALAR_METRIC_SPECS:
+            if label == "loss" or label in excluded_labels or not self.should_display_metric(label):
+                continue
             if f"{prefix}{metric_name}" in epoch_metrics:
-                parts.append(self.format_metric(label, value(metric_name), value_fg=color))
+                if train_validation:
+                    value = (
+                        f"{format(float(epoch_metrics[f'train_{metric_name}']), format_spec)}/"
+                        f"{format(float(epoch_metrics[f'validation_{metric_name}']), format_spec)}"
+                    )
+                else:
+                    value = format(float(epoch_metrics[f"validation_{metric_name}"]), format_spec)
+                parts.append(self.format_metric(label, value, value_fg=getattr(self.config, color_attr)))
 
-        if "validation_active_codes" in epoch_metrics and "validation_codebook_size" in epoch_metrics:
+        if (
+            self.should_display_metric("codes")
+            and "validation_active_codes" in epoch_metrics
+            and "validation_codebook_size" in epoch_metrics
+        ):
             parts.append(
                 self.format_metric(
                     "codes",
@@ -328,52 +350,12 @@ class TrainerDisplay:
                     value_fg=self.config.meta_value_fg,
                 )
             )
-        if "validation_codebook_usage_ratio" in epoch_metrics:
-            parts.append(
-                self.format_metric(
-                    "usage",
-                    f"{float(epoch_metrics['validation_codebook_usage_ratio']):.3f}",
-                    value_fg=self.config.meta_value_fg,
-                )
-            )
-        if "validation_codebook_perplexity" in epoch_metrics:
-            parts.append(
-                self.format_metric(
-                    "ppl",
-                    f"{float(epoch_metrics['validation_codebook_perplexity']):.2f}",
-                    value_fg=self.config.meta_value_fg,
-                )
-            )
-        if "validation_dead_code_ratio" in epoch_metrics:
-            parts.append(
-                self.format_metric(
-                    "dead",
-                    f"{float(epoch_metrics['validation_dead_code_ratio']):.3f}",
-                    value_fg=self.config.meta_value_fg,
-                )
-            )
         return parts
 
     def _test_metric_segments(self, test_metrics: dict[str, float]) -> list[str]:
         parts: list[str] = []
-        pairs = [
-            ("reconstruction_loss", "recon", self.config.recon_value_fg),
-            ("sparsity_loss", "sparse", self.config.sparse_value_fg),
-            ("topk_sparsity", "topk", self.config.sparse_value_fg),
-            ("kl_sparsity_loss", "kl-sparse", self.config.sparse_value_fg),
-            ("contractive_loss", "contract", self.config.contractive_value_fg),
-            ("mmd_loss", "mmd", self.config.mmd_value_fg),
-            ("adversarial_loss", "adv", self.config.adversarial_value_fg),
-            ("discriminator_loss", "disc", self.config.discriminator_value_fg),
-            ("commitment_loss", "commit", self.config.commitment_value_fg),
-            ("codebook_loss", "book", self.config.codebook_value_fg),
-            ("kl_loss", "kl", self.config.kl_value_fg),
-            ("free_bits_kl_loss", "free-kl", self.config.free_kl_value_fg),
-        ]
-        for metric_name, label, color in pairs:
-            if metric_name in test_metrics:
-                parts.append(self.format_metric(label, f"{test_metrics[metric_name]:.4f}", value_fg=color))
-        if "active_codes" in test_metrics and "codebook_size" in test_metrics:
+        parts.extend(self._scalar_metric_segments(test_metrics, exclude={"loss"}))
+        if self.should_display_metric("codes") and "active_codes" in test_metrics and "codebook_size" in test_metrics:
             parts.append(
                 self.format_metric(
                     "codes",
@@ -381,10 +363,27 @@ class TrainerDisplay:
                     value_fg=self.config.meta_value_fg,
                 )
             )
-        if "codebook_usage_ratio" in test_metrics:
-            parts.append(self.format_metric("usage", f"{test_metrics['codebook_usage_ratio']:.3f}", value_fg=self.config.meta_value_fg))
-        if "codebook_perplexity" in test_metrics:
-            parts.append(self.format_metric("ppl", f"{test_metrics['codebook_perplexity']:.2f}", value_fg=self.config.meta_value_fg))
-        if "dead_code_ratio" in test_metrics:
-            parts.append(self.format_metric("dead", f"{test_metrics['dead_code_ratio']:.3f}", value_fg=self.config.meta_value_fg))
+        return parts
+
+    def resolve_metric_key(self, short_name: str) -> str:
+        return DISPLAY_METRIC_KEY_BY_SHORT_NAME[short_name]
+
+    def _scalar_metric_segments(
+        self,
+        metrics: dict[str, float | int],
+        *,
+        exclude: set[str] | None = None,
+    ) -> list[str]:
+        excluded = exclude or set()
+        parts: list[str] = []
+        for metric_name, label, color_attr, format_spec in SCALAR_METRIC_SPECS:
+            if label in excluded or not self.should_display_metric(label) or metric_name not in metrics:
+                continue
+            parts.append(
+                self.format_metric(
+                    label,
+                    format(float(metrics[metric_name]), format_spec),
+                    value_fg=getattr(self.config, color_attr),
+                )
+            )
         return parts

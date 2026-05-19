@@ -63,6 +63,50 @@ trainer:
   seed: 42
 ```
 
+## Evaluate metric list
+
+The trainer logs and `save_best_by` use short metric names:
+
+- `loss`
+- `recon`
+- `sparse`
+- `topk`
+- `kl-sparse`
+- `contract`
+- `mmd`
+- `adv`
+- `disc`
+- `commit`
+- `book`
+- `kl`
+- `free-kl`
+- `codes`
+- `usage`
+- `ppl`
+- `dead`
+- `coll`
+
+`coll` is the collision rate for quantized models and is now shown by default.
+
+## Display metric switches
+
+Use `trainer.display_metrics` to hide specific metrics from terminal logs. Any omitted metric defaults to `true`.
+
+```yaml
+trainer:
+  output_dir: artifacts/glove/rqvae
+  epochs: ${epoch:5}$
+  batch_size: 256
+  learning_rate: ${lr:0.001}$
+  display_metrics:
+    commit: false
+    book: false
+    coll: true
+  save_best_by: [loss, coll]
+```
+
+`display_metrics` and `save_best_by` both use the same short names listed above.
+
 ## Family-specific trainers
 
 - `AETrainer`

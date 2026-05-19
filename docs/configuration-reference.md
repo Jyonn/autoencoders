@@ -323,6 +323,27 @@ No extra fields beyond the base quantized family.
 
 ### TrainingConfig
 
+Evaluate metric short names exposed by the terminal logger, `display_metrics`, and `save_best_by` are:
+
+- `loss`
+- `recon`
+- `sparse`
+- `topk`
+- `kl-sparse`
+- `contract`
+- `mmd`
+- `adv`
+- `disc`
+- `commit`
+- `book`
+- `kl`
+- `free-kl`
+- `codes`
+- `usage`
+- `ppl`
+- `dead`
+- `coll`
+
 | Field | Meaning |
 | --- | --- |
 | `output_dir` | Directory where checkpoints, exported models, and metrics are written. |
@@ -338,7 +359,8 @@ No extra fields beyond the base quantized family.
 | `full_dataset_as_splits` | If `true`, reuse the full dataset for train, validation, and test instead of splitting it. |
 | `device` | Device target such as `auto`, `cpu`, `cuda`, or `mps`. |
 | `seed` | Global random seed for reproducibility. |
-| `save_best_by` | Validation metric short names used to save best checkpoints. `loss` writes to `best/`; extra names such as `commit` write to `best-commit/`. |
+| `save_best_by` | Validation metric short names used to save best checkpoints. `loss` writes to `best/`; extra names such as `commit` write to `best-commit/`. Each metric is minimized exactly as named, with no fallback aliases. |
+| `display_metrics` | Optional mapping from metric short names to booleans. Omitted names default to `true`; set a name to `false` to hide it from batch, epoch, and final evaluation logs. |
 | `show_only_best_epochs` | If `true`, only emit compact summaries for best-validation epochs instead of every epoch. |
 | `advice` | If `true`, append trainer-generated tuning suggestions after the run. |
 

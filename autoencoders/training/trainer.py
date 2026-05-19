@@ -11,7 +11,7 @@ import torch
 
 from ..data.base import DatasetLoaders
 from ..function import resolve_device, set_seed
-from .display import TrainerDisplay, TrainerDisplayConfig
+from .display import DISPLAY_METRIC_KEY_BY_SHORT_NAME, SUPPORTED_DISPLAY_METRICS, TrainerDisplay, TrainerDisplayConfig
 
 class TrainingConfig:
     """High-level settings for autoencoder training runs."""
@@ -32,6 +32,7 @@ class TrainingConfig:
         device: str = "auto",
         seed: int = 42,
         save_best_by: str | list[str] = "loss",
+        display_metrics: dict[str, bool] | None = None,
         show_only_best_epochs: bool = True,
         advice: bool = False,
         **kwargs,
@@ -50,6 +51,7 @@ class TrainingConfig:
         self.device = device
         self.seed = seed
         self.save_best_by = self._normalize_save_best_by(save_best_by)
+        self.display_metrics = dict(display_metrics or {})
         self.show_only_best_epochs = show_only_best_epochs
         self.advice = advice
         for key, value in kwargs.items():
@@ -90,6 +92,18 @@ class TrainingConfig:
             raise ValueError("save_best_by must contain at least one metric name.")
         if any(not isinstance(metric_name, str) or not metric_name for metric_name in self.save_best_by):
             raise ValueError("save_best_by must contain non-empty metric names.")
+        for metric_name in self.save_best_by:
+            if metric_name not in SUPPORTED_DISPLAY_METRICS:
+                raise ValueError(
+                    f"save_best_by contains unsupported metric '{metric_name}'. Supported short names: {sorted(SUPPORTED_DISPLAY_METRICS)}"
+                )
+        for metric_name, visible in self.display_metrics.items():
+            if metric_name not in SUPPORTED_DISPLAY_METRICS:
+                raise ValueError(
+                    f"display_metrics contains unsupported metric '{metric_name}'. Supported short names: {sorted(SUPPORTED_DISPLAY_METRICS)}"
+                )
+            if not isinstance(visible, bool):
+                raise ValueError("display_metrics values must be booleans.")
 
     def to_dict(self) -> dict[str, Any]:
         return dict(self.__dict__)
@@ -162,6 +176,7 @@ class AETrainer:
             self.display = display
         else:
             self.display = TrainerDisplay(display)
+        self.display.configure_metric_visibility(args.display_metrics)
         self.current_epoch = 0
         self.global_step = 0
         self.max_epochs: int | None = None
@@ -226,11 +241,12 @@ class AETrainer:
             history.append(epoch_metrics)
             improved_metrics: list[str] = []
             for metric_name in self.args.save_best_by:
-                if metric_name not in validation_metrics:
+                metric_key = DISPLAY_METRIC_KEY_BY_SHORT_NAME[metric_name]
+                if metric_key not in validation_metrics:
                     raise KeyError(
                         f"Configured save_best_by metric '{metric_name}' was not produced by validation metrics."
                     )
-                metric_value = validation_metrics[metric_name]
+                metric_value = validation_metrics[metric_key]
                 if metric_value < best_validation_metrics[metric_name]:
                     best_validation_metrics[metric_name] = metric_value
                     best_epochs_by_metric[metric_name] = epoch
