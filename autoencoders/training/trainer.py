@@ -13,6 +13,8 @@ from ..data.base import DatasetLoaders
 from ..function import resolve_device, set_seed
 from .display import DISPLAY_METRIC_KEY_BY_SHORT_NAME, SUPPORTED_DISPLAY_METRICS, TrainerDisplay, TrainerDisplayConfig
 
+MAXIMIZE_SAVE_BEST_METRICS = {"codes", "usage", "ppl"}
+
 class TrainingConfig:
     """High-level settings for autoencoder training runs."""
 
@@ -204,7 +206,10 @@ class AETrainer:
         dataloaders: DatasetLoaders,
         metadata: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        best_validation_metrics = {metric_name: float("inf") for metric_name in self.args.save_best_by}
+        best_validation_metrics = {
+            metric_name: (float("-inf") if self._should_maximize_metric(metric_name) else float("inf"))
+            for metric_name in self.args.save_best_by
+        }
         best_epochs_by_metric: dict[str, int | None] = {metric_name: None for metric_name in self.args.save_best_by}
         epochs_without_improvement = 0
         stopped_early = False
@@ -247,7 +252,7 @@ class AETrainer:
                         f"Configured save_best_by metric '{metric_name}' was not produced by validation metrics."
                     )
                 metric_value = validation_metrics[metric_key]
-                if metric_value < best_validation_metrics[metric_name]:
+                if self._is_metric_improved(metric_name, metric_value, best_validation_metrics[metric_name]):
                     best_validation_metrics[metric_name] = metric_value
                     best_epochs_by_metric[metric_name] = epoch
                     self.model.save_pretrained(best_output_dirs[metric_name])
@@ -341,6 +346,16 @@ class AETrainer:
         if optimizer_name == "rmsprop":
             return torch.optim.RMSprop(parameter_list, lr=lr, weight_decay=weight_decay)
         return torch.optim.Adagrad(parameter_list, lr=lr, weight_decay=weight_decay)
+
+    @staticmethod
+    def _should_maximize_metric(metric_name: str) -> bool:
+        return metric_name in MAXIMIZE_SAVE_BEST_METRICS
+
+    @classmethod
+    def _is_metric_improved(cls, metric_name: str, metric_value: float, best_value: float) -> bool:
+        if cls._should_maximize_metric(metric_name):
+            return metric_value > best_value
+        return metric_value < best_value
 
     def configure_optimizers_for_fit(self, *, total_train_batches: int, max_epochs: int | None) -> None:
         self.schedulers = {}

@@ -201,7 +201,16 @@ class AutoencoderTrainerTest(unittest.TestCase):
                 self.test_metrics = {"loss": 3.5}
 
             def train_epoch(self, dataloader) -> dict[str, float]:
-                return {"loss": 1.0}
+                return {
+                    "loss": 1.0,
+                    "reconstruction_loss": 0.9,
+                    "active_codes": 9.0,
+                    "codebook_size": 32.0,
+                    "codebook_usage_ratio": 0.28,
+                    "codebook_perplexity": 4.5,
+                    "dead_code_ratio": 0.72,
+                    "collision_rate": 0.45,
+                }
 
             def evaluate(self, dataloader) -> dict[str, float]:
                 try:
@@ -276,6 +285,106 @@ class AutoencoderTrainerTest(unittest.TestCase):
             self.assertAlmostEqual(metrics["best_validation_metrics"]["commit"], 1.0)
             self.assertTrue((Path(tmpdir) / "best" / "config.json").exists())
             self.assertTrue((Path(tmpdir) / "best-commit" / "config.json").exists())
+
+    def test_trainer_supports_metric_directions_and_special_codes_checkpoint(self) -> None:
+        config = AutoencoderConfig(latent_dim=4, hidden_dims=[6])
+        model = AutoencoderModel(config=config, **build_mlp_backbone_kwargs_from_model_config(config, feature_dim=8))
+        dataloaders = build_dataset_loaders()
+
+        class ScriptedTrainer(AETrainer):
+            def __init__(self, *args, **kwargs) -> None:
+                super().__init__(*args, **kwargs)
+                self.validation_metrics_sequence = iter(
+                    [
+                        {
+                            "loss": 5.0,
+                            "reconstruction_loss": 4.0,
+                            "active_codes": 10.0,
+                            "codebook_size": 32.0,
+                            "codebook_usage_ratio": 0.31,
+                            "codebook_perplexity": 5.0,
+                            "dead_code_ratio": 0.69,
+                            "collision_rate": 0.40,
+                        },
+                        {
+                            "loss": 4.8,
+                            "reconstruction_loss": 3.8,
+                            "active_codes": 14.0,
+                            "codebook_size": 32.0,
+                            "codebook_usage_ratio": 0.44,
+                            "codebook_perplexity": 7.5,
+                            "dead_code_ratio": 0.56,
+                            "collision_rate": 0.30,
+                        },
+                        {
+                            "loss": 4.9,
+                            "reconstruction_loss": 3.9,
+                            "active_codes": 12.0,
+                            "codebook_size": 32.0,
+                            "codebook_usage_ratio": 0.37,
+                            "codebook_perplexity": 6.0,
+                            "dead_code_ratio": 0.63,
+                            "collision_rate": 0.35,
+                        },
+                    ]
+                )
+                self.test_metrics = {
+                    "loss": 4.7,
+                    "reconstruction_loss": 3.7,
+                    "active_codes": 14.0,
+                    "codebook_size": 32.0,
+                    "codebook_usage_ratio": 0.44,
+                    "codebook_perplexity": 7.5,
+                    "dead_code_ratio": 0.56,
+                    "collision_rate": 0.30,
+                }
+
+            def train_epoch(self, dataloader) -> dict[str, float]:
+                return {
+                    "loss": 1.0,
+                    "reconstruction_loss": 0.9,
+                    "active_codes": 9.0,
+                    "codebook_size": 32.0,
+                    "codebook_usage_ratio": 0.28,
+                    "codebook_perplexity": 4.5,
+                    "dead_code_ratio": 0.72,
+                    "collision_rate": 0.45,
+                }
+
+            def evaluate(self, dataloader) -> dict[str, float]:
+                try:
+                    return next(self.validation_metrics_sequence)
+                except StopIteration:
+                    return self.test_metrics
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            args = TrainingArguments(
+                output_dir=tmpdir,
+                epochs=3,
+                learning_rate=1e-3,
+                batch_size=6,
+                device="cpu",
+                seed=123,
+                save_best_by=["codes", "usage", "ppl", "coll", "recon"],
+            )
+            trainer = ScriptedTrainer(model=model, args=args)
+            metrics = trainer.fit(dataloaders)
+
+            self.assertEqual(metrics["best_epochs_by_metric"]["codes"], 2)
+            self.assertEqual(metrics["best_epochs_by_metric"]["usage"], 2)
+            self.assertEqual(metrics["best_epochs_by_metric"]["ppl"], 2)
+            self.assertEqual(metrics["best_epochs_by_metric"]["coll"], 2)
+            self.assertEqual(metrics["best_epochs_by_metric"]["recon"], 2)
+            self.assertAlmostEqual(metrics["best_validation_metrics"]["codes"], 14.0)
+            self.assertAlmostEqual(metrics["best_validation_metrics"]["usage"], 0.44)
+            self.assertAlmostEqual(metrics["best_validation_metrics"]["ppl"], 7.5)
+            self.assertAlmostEqual(metrics["best_validation_metrics"]["coll"], 0.30)
+            self.assertAlmostEqual(metrics["best_validation_metrics"]["recon"], 3.8)
+            self.assertTrue((Path(tmpdir) / "best-codes" / "config.json").exists())
+            self.assertTrue((Path(tmpdir) / "best-usage" / "config.json").exists())
+            self.assertTrue((Path(tmpdir) / "best-ppl" / "config.json").exists())
+            self.assertTrue((Path(tmpdir) / "best-coll" / "config.json").exists())
+            self.assertTrue((Path(tmpdir) / "best-recon" / "config.json").exists())
 
     def test_trainer_raises_when_save_best_metric_is_missing(self) -> None:
         config = AutoencoderConfig(latent_dim=4, hidden_dims=[6])
