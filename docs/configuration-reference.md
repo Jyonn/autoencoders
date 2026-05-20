@@ -361,9 +361,6 @@ Evaluate metric short names exposed by the terminal logger, `display_metrics`, a
 | `seed` | Global random seed for reproducibility. |
 | `save_best_by` | Validation metric short names used to save best checkpoints. `loss` writes to `best/`; extra names such as `commit` write to `best-commit/`. Each metric is minimized exactly as named, with no fallback aliases. |
 | `display_metrics` | Optional mapping from metric short names to booleans. Omitted names default to `true`; set a name to `false` to hide it from batch, epoch, and final evaluation logs. |
-| `display_backend` | Training log backend. Use `cli` for the classic streaming logger or `textual` for the full-screen terminal dashboard. |
-| `textual_refresh_hz` | Refresh cadence of the full-screen `textual` dashboard, in frames per second. Ignored by the CLI backend. |
-| `textual_exit_delay` | Number of seconds the `textual` dashboard remains visible after the run finishes before it exits automatically. |
 | `show_only_best_epochs` | If `true`, only emit compact summaries for best-validation epochs instead of every epoch. |
 | `advice` | If `true`, append trainer-generated tuning suggestions after the run. |
 

@@ -27,15 +27,14 @@ dependencies = ["PyYAML>=6.0"]
 [project.urls]
 Homepage = "https://github.com/Jyonn/autoencoders"
 Repository = "https://github.com/Jyonn/autoencoders"
-Issues = "https://github.com/Jyonn/autoencoders/issues"
+Issues = "https://github.com/Jyonn/autoencoders/iss ues"
 
 [project.optional-dependencies]
 torch = ["numpy>=1.26", "torch>=2.2"]
 text = ["sentence-transformers>=3.0"]
 clip = ["datasets>=2.19", "open_clip_torch>=2.24", "pillow>=10"]
-tui = ["textual>=0.67"]
-all = ["numpy>=1.26", "torch>=2.2", "sentence-transformers>=3.0", "datasets>=2.19", "open_clip_torch>=2.24", "pillow>=10", "textual>=0.67"]
-dev = ["build>=1.2", "twine>=5.1", "mkdocs>=1.6", "mkdocs-material>=9.5", "textual>=0.67"]
+all = ["numpy>=1.26", "torch>=2.2", "sentence-transformers>=3.0", "datasets>=2.19", "open_clip_torch>=2.24", "pillow>=10"]
+dev = ["build>=1.2", "twine>=5.1", "mkdocs>=1.6", "mkdocs-material>=9.5"]
 
 [tool.setuptools]
 include-package-data = true
