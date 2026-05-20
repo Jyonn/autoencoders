@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.3 - 2026-05-20
+
+- Removed the `Textual` training dashboard and returned the trainer to the classic CLI-only logging path.
+- Dropped the standalone dashboard demo, `textual` optional dependency wiring, and the related MkDocs configuration/training documentation.
+
 ## 0.6.2 - 2026-05-20
 
 - Fixed the `Textual` training dashboard layout so the top hero row no longer expands to fill the screen and hide the lower progress, health, history, and best-metric panels.
