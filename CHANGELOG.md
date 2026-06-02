@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.4 - 2026-06-02
+
+- Added `OPQVAE` as an orthogonally rotated product-quantized autoencoder family with tests and a `glove` example config.
+- Documented `OPQVAE` in the MkDocs quantized-model tree and configuration reference.
+- Fixed Sinkhorn assignment to run stably on Apple `mps` devices by using device-aware working dtypes and numerically stabilized normalization.
+
 ## 0.6.3 - 2026-05-20
 
 - Removed the `Textual` training dashboard and returned the trainer to the classic CLI-only logging path.
