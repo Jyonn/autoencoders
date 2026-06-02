@@ -91,7 +91,8 @@ class BaseVectorQuantizedAutoencoderModel(AutoencoderModel):
         if self.config.assignment_strategy == "nearest" or sinkhorn_epsilon <= 0:
             indices = flattened_distances.argmin(dim=-1)
         else:
-            centered_distances = center_distances_for_sinkhorn(flattened_distances).double()
+            working_dtype = torch.float32 if flattened_distances.device.type == "mps" else torch.float64
+            centered_distances = center_distances_for_sinkhorn(flattened_distances).to(dtype=working_dtype)
             assignment_weights = sinkhorn_assignment_weights(
                 centered_distances,
                 epsilon=sinkhorn_epsilon,

@@ -123,16 +123,19 @@ def sinkhorn_assignment_weights(
     if num_iters <= 0:
         raise ValueError("num_iters must be positive for Sinkhorn assignment.")
 
-    weights = torch.exp(-distances / epsilon)
+    scaled_scores = -distances / epsilon
+    scaled_scores = scaled_scores - scaled_scores.max()
+    weights = torch.exp(scaled_scores)
     num_vectors = weights.shape[0]
     codebook_size = weights.shape[1]
+    normalizer_epsilon = torch.finfo(weights.dtype).eps
 
     total_weight = weights.sum(dim=-1, keepdim=True).sum(dim=-2, keepdim=True)
-    weights = weights / total_weight
+    weights = weights / total_weight.clamp_min(normalizer_epsilon)
     for _ in range(num_iters):
-        weights = weights / weights.sum(dim=1, keepdim=True)
+        weights = weights / weights.sum(dim=1, keepdim=True).clamp_min(normalizer_epsilon)
         weights = weights / num_vectors
-        weights = weights / weights.sum(dim=0, keepdim=True)
+        weights = weights / weights.sum(dim=0, keepdim=True).clamp_min(normalizer_epsilon)
         weights = weights / codebook_size
 
     weights = weights * num_vectors

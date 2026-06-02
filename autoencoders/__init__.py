@@ -59,6 +59,7 @@ from .models.hvae.configuration_hvae import HierarchicalVariationalAutoencoderCo
 from .models.infovae.configuration_infovae import InformationVariationalAutoencoderConfig
 from .models.klsae.configuration_klsae import KLSparseAutoencoderConfig
 from .models.mmdvae.configuration_mmdvae import MMDVariationalAutoencoderConfig
+from .models.opqvae.configuration_opqvae import OptimizedProductQuantizedAutoencoderConfig
 from .models.pqvae.configuration_pqvae import ProductQuantizedAutoencoderConfig
 from .models.rfsq.configuration_rfsq import ResidualFiniteScalarQuantizedAutoencoderConfig
 from .models.rqvae.configuration_rqvae import ResidualQuantizedAutoencoderConfig
@@ -114,6 +115,7 @@ __all__ = [
     "MMDVariationalAutoencoderOutput",
     "MLPModule",
     "MLPModuleConfig",
+    "OptimizedProductQuantizedAutoencoderConfig",
     "PretrainedConfig",
     "ProductQuantizedAutoencoderConfig",
     "QuantizedAutoencoderOutput",
@@ -194,6 +196,7 @@ try:
     from .models.klsae.modeling_klsae import KLSparseAutoencoderModel
     from .models.loading import load_model
     from .models.mmdvae.modeling_mmdvae import MMDVariationalAutoencoderModel
+    from .models.opqvae.modeling_opqvae import OptimizedProductQuantizedAutoencoderModel
     from .models.pqvae.modeling_pqvae import ProductQuantizedAutoencoderModel
     from .models.rfsq.modeling_rfsq import ResidualFiniteScalarQuantizedAutoencoderModel
     from .models.rqvae.modeling_rqvae import ResidualQuantizedAutoencoderModel
@@ -277,6 +280,7 @@ else:
             "InformationVariationalAutoencoderModel",
             "KLSparseAutoencoderModel",
             "MMDVariationalAutoencoderModel",
+            "OptimizedProductQuantizedAutoencoderModel",
             "MultiNLIDatasetConfig",
             "OpenCLIPEmbeddingEncoder",
             "PreTrainedAutoencoderModel",

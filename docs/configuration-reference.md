@@ -307,6 +307,16 @@ No extra fields beyond the base quantized family.
 | --- | --- |
 | `num_codebooks` | Number of product-quantization subspaces. `latent_dim` must be divisible by this value. |
 
+#### OptimizedProductQuantizedAutoencoderConfig
+
+No extra fields beyond `ProductQuantizedAutoencoderConfig`.
+
+`OPQVAE` keeps the same codebook and assignment settings as `PQVAE`, but learns an orthogonal rotation over the latent space before subspace splitting. In practice this means:
+
+- `num_codebooks` still controls how many PQ subspaces are used.
+- `sinkhorn_epsilon` still accepts either one shared value or one value per codebook slot.
+- `kmeans_init`, `use_ema_codebook`, and `dead_code_reset` behave the same way as in `PQVAE`.
+
 #### ResidualQuantizedAutoencoderConfig
 
 | Field | Meaning |
