@@ -45,6 +45,7 @@ python examples/trainer.py --config examples/configs/glove/ae.yaml --epoch 10 --
 - `lr_scheduler_type`: `none`, `constant`, `linear`, `cosine`
 - `warmup_epochs`
 - `grad_clip_norm`
+- `log_memory`
 
 Example:
 
@@ -59,9 +60,12 @@ trainer:
   lr_scheduler_type: cosine
   warmup_epochs: ${warmup:1}$
   grad_clip_norm: ${clip:1.0}$
+  log_memory: false
   device: auto
   seed: 42
 ```
+
+Set `log_memory: true` when you want the trainer to print `MEM` snapshots after train, validation, and final test passes. This is useful when debugging long-run CUDA or MPS memory growth.
 
 ## Evaluate metric list
 

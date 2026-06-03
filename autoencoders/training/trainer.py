@@ -36,6 +36,7 @@ class TrainingConfig:
         seed: int = 42,
         save_best_by: str | list[str] = "loss",
         display_metrics: dict[str, bool] | None = None,
+        log_memory: bool = False,
         show_only_best_epochs: bool = True,
         advice: bool = False,
         **kwargs,
@@ -55,6 +56,7 @@ class TrainingConfig:
         self.seed = seed
         self.save_best_by = self._normalize_save_best_by(save_best_by)
         self.display_metrics = dict(display_metrics or {})
+        self.log_memory = log_memory
         self.show_only_best_epochs = show_only_best_epochs
         self.advice = advice
         for key, value in kwargs.items():
@@ -108,6 +110,8 @@ class TrainingConfig:
                 )
             if not isinstance(visible, bool):
                 raise ValueError("display_metrics values must be booleans.")
+        if not isinstance(self.log_memory, bool):
+            raise ValueError("log_memory must be a boolean.")
 
     def to_dict(self) -> dict[str, Any]:
         return dict(self.__dict__)
@@ -240,12 +244,15 @@ class AETrainer:
             device=str(self.device),
             epoch_budget="early-stop" if max_epochs is None else str(max_epochs),
         )
+        self.log_run_diagnostics()
 
         while max_epochs is None or epoch < max_epochs:
             epoch += 1
             self.on_epoch_start(epoch)
             train_metrics = self.train_epoch(dataloaders.train)
+            self.log_memory_snapshot(stage="post-train")
             validation_metrics = self.evaluate(dataloaders.validation)
+            self.log_memory_snapshot(stage="post-valid")
             epoch_metrics: dict[str, float | int] = {"epoch": epoch}
             epoch_metrics.update(self.get_epoch_metrics())
             epoch_metrics.update({f"train_{name}": value for name, value in train_metrics.items()})
@@ -294,6 +301,7 @@ class AETrainer:
                     break
 
         test_metrics = self.evaluate(dataloaders.test)
+        self.log_memory_snapshot(stage="post-test")
         self.model.save_pretrained(output_dir / "final")
 
         best_validation_loss = best_validation_metrics.get("loss")
@@ -335,6 +343,47 @@ class AETrainer:
 
     def on_epoch_start(self, epoch: int) -> None:
         self.current_epoch = epoch
+        if self.args.log_memory and self.device.type == "cuda":
+            torch.cuda.reset_peak_memory_stats(self.device)
+
+    def log_run_diagnostics(self) -> None:
+        return
+
+    def log_memory_snapshot(self, *, stage: str) -> None:
+        if not self.args.log_memory:
+            return
+        memory = self.collect_memory_snapshot()
+        if not memory:
+            return
+        self.display.clear_live_line()
+        self.display.log_memory_snapshot(
+            epoch_label=self.format_epoch_label(),
+            stage=stage,
+            memory=memory,
+        )
+
+    def collect_memory_snapshot(self) -> dict[str, str]:
+        def format_gib(num_bytes: int | float) -> str:
+            gib = float(num_bytes) / (1024 ** 3)
+            return f"{gib:.2f}G"
+
+        if self.device.type == "cuda":
+            return {
+                "allocated": format_gib(torch.cuda.memory_allocated(self.device)),
+                "reserved": format_gib(torch.cuda.memory_reserved(self.device)),
+                "max_allocated": format_gib(torch.cuda.max_memory_allocated(self.device)),
+                "max_reserved": format_gib(torch.cuda.max_memory_reserved(self.device)),
+            }
+
+        if self.device.type == "mps" and hasattr(torch.mps, "current_allocated_memory"):
+            memory = {
+                "allocated": format_gib(torch.mps.current_allocated_memory()),
+            }
+            if hasattr(torch.mps, "driver_allocated_memory"):
+                memory["reserved"] = format_gib(torch.mps.driver_allocated_memory())
+            return memory
+
+        return {}
 
     def _create_optimizer(self, parameters, *, lr: float) -> torch.optim.Optimizer:
         parameter_list = [parameter for parameter in parameters if parameter.requires_grad]
@@ -695,6 +744,30 @@ class FactorVAETrainer(VAETrainer):
 
 class VQTrainer(AETrainer):
     """Trainer with codebook usage evaluation for quantized autoencoders."""
+
+    def log_run_diagnostics(self) -> None:
+        slot_count = None
+        if hasattr(self.model.config, "num_codebooks"):
+            slot_count = getattr(self.model.config, "num_codebooks")
+        elif hasattr(self.model.config, "num_quantizers"):
+            slot_count = getattr(self.model.config, "num_quantizers")
+        elif hasattr(self.model, "iter_codebook_index_sets"):
+            slot_count = 1
+
+        details = ["vq setup:"]
+        if hasattr(self.model.config, "codebook_size"):
+            details.append(f"size={self.model.config.codebook_size}")
+        if hasattr(self.model.config, "assignment_strategy"):
+            details.append(f"assign={self.model.config.assignment_strategy}")
+        if hasattr(self.model.config, "use_ema_codebook"):
+            details.append(f"ema={'on' if self.model.config.use_ema_codebook else 'off'}")
+        if hasattr(self.model.config, "dead_code_reset"):
+            details.append(f"dead-reset={'on' if self.model.config.dead_code_reset else 'off'}")
+        if hasattr(self.model.config, "kmeans_init"):
+            details.append(f"kmeans={'on' if self.model.config.kmeans_init else 'off'}")
+        if slot_count is not None:
+            details.append(f"slots={slot_count}")
+        self.display.log_info(" • ".join(details))
 
     def run_epoch(self, dataloader, *, training: bool) -> dict[str, float]:
         totals: dict[str, float] = {}

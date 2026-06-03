@@ -166,6 +166,8 @@ class AutoencoderTrainerTest(unittest.TestCase):
             TrainingArguments(output_dir="unused", display_metrics={"bogus": False})
         with self.assertRaisesRegex(ValueError, "display_metrics values must be booleans"):
             TrainingArguments(output_dir="unused", display_metrics={"commit": 0})
+        with self.assertRaisesRegex(ValueError, "log_memory must be a boolean"):
+            TrainingArguments(output_dir="unused", log_memory="yes")
 
     def test_trainer_supports_optimizer_scheduler_and_grad_clip(self) -> None:
         config = AutoencoderConfig(latent_dim=4, hidden_dims=[6])
@@ -190,6 +192,24 @@ class AutoencoderTrainerTest(unittest.TestCase):
 
             self.assertIsInstance(trainer.optimizer, torch.optim.AdamW)
             self.assertLess(trainer.optimizer.param_groups[0]["lr"], args.learning_rate)
+
+    def test_vq_trainer_logs_quantizer_run_diagnostics(self) -> None:
+        config = VectorQuantizedAutoencoderConfig(latent_dim=4, hidden_dims=[6], codebook_size=32)
+        model = VectorQuantizedAutoencoderModel(
+            config=config,
+            **build_mlp_backbone_kwargs_from_model_config(config, feature_dim=8),
+        )
+        trainer = VQTrainer(
+            model=model,
+            args=TrainingArguments(output_dir="unused", device="cpu"),
+        )
+        with unittest.mock.patch.object(trainer.display, "log_info") as log_info:
+            trainer.log_run_diagnostics()
+        log_info.assert_called_once()
+        message = log_info.call_args.args[0]
+        self.assertIn("vq setup:", message)
+        self.assertIn("size=32", message)
+        self.assertIn("assign=nearest", message)
 
     def test_trainer_stops_early_when_patience_is_reached(self) -> None:
         config = AutoencoderConfig(latent_dim=4, hidden_dims=[6])

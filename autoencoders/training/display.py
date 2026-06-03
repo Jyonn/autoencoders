@@ -108,6 +108,10 @@ class TrainerDisplayConfig:
     save_label_bg: str = "yellow"
     advice_label_fg: str = "black"
     advice_label_bg: str = "white"
+    info_label_fg: str = "black"
+    info_label_bg: str = "white"
+    memory_label_fg: str = "black"
+    memory_label_bg: str = "cyan"
     phase_fg: str = "white"
     phase_bg: str = "cyan"
     epoch_index_fg: str = "yellow"
@@ -143,6 +147,10 @@ class TrainerDisplayConfig:
             self.save_label_bg,
             self.advice_label_fg,
             self.advice_label_bg,
+            self.info_label_fg,
+            self.info_label_bg,
+            self.memory_label_fg,
+            self.memory_label_bg,
             self.phase_fg,
             self.phase_bg,
             self.epoch_index_fg,
@@ -280,6 +288,25 @@ class TrainerDisplay:
     def log_advice(self, advice: list[str]) -> None:
         for suggestion in advice:
             self._print_log("ADVICE", suggestion, fg=self.config.advice_label_fg, bg=self.config.advice_label_bg)
+
+    def log_info(self, text: str) -> None:
+        self._print_log("INFO", text, fg=self.config.info_label_fg, bg=self.config.info_label_bg)
+
+    def log_memory_snapshot(self, *, epoch_label: str, stage: str, memory: dict[str, str]) -> None:
+        parts = [
+            style(epoch_label, fg=self.config.epoch_index_fg, bold=True),
+            self.format_metric("stage", stage, value_fg=self.config.metric_value_fg),
+        ]
+        metric_order = (
+            ("allocated", "alloc"),
+            ("reserved", "resv"),
+            ("max_allocated", "peak"),
+            ("max_reserved", "peak-r"),
+        )
+        for key, label in metric_order:
+            if key in memory:
+                parts.append(self.format_metric(label, memory[key], value_fg=self.config.meta_value_fg))
+        self._print_log("MEM", self._join_segments(*parts), fg=self.config.memory_label_fg, bg=self.config.memory_label_bg)
 
     def format_metric(self, name: str, value: str, *, value_fg: str) -> str:
         return f"{style(name, fg=self.config.metric_name_fg, dim=True)} {style(value, fg=value_fg, bold=True)}"

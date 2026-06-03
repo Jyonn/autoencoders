@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.5 - 2026-06-03
+
+- Added optional trainer memory diagnostics via `trainer.log_memory`, including per-epoch post-train, post-validation, and post-test device memory snapshots for CUDA and best-effort MPS runs.
+- Added a quantizer setup summary line for `VQTrainer` runs so codebook size, assignment strategy, EMA, dead-code reset, k-means, and slot count are visible at startup.
+
 ## 0.6.4 - 2026-06-02
 
 - Added `OPQVAE` as an orthogonally rotated product-quantized autoencoder family with tests and a `glove` example config.
