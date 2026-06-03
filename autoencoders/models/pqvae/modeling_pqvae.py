@@ -84,6 +84,7 @@ class ProductQuantizedAutoencoderModel(BaseVectorQuantizedAutoencoderModel):
         indices = torch.stack(index_groups, dim=1)
         return quantized.view(encoded.shape[0], self.config.latent_dim), indices
 
+    @torch.no_grad()
     def _update_ema_codebooks(self, encoded: torch.Tensor, codebook_indices: torch.Tensor) -> None:
         encoded_groups = encoded.view(encoded.shape[0], self.config.num_codebooks, self.subspace_dim)
         for codebook_index, codebook in enumerate(self.codebooks):
@@ -146,6 +147,7 @@ class ProductQuantizedAutoencoderModel(BaseVectorQuantizedAutoencoderModel):
 
         return dead_count
 
+    @torch.no_grad()
     def on_quantizer_training_step(self, encoded: torch.Tensor, codebook_indices: torch.Tensor) -> None:
         self._update_ema_codebooks(encoded, codebook_indices)
 

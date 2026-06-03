@@ -110,6 +110,7 @@ class ResidualQuantizedAutoencoderModel(BaseVectorQuantizedAutoencoderModel):
             return super().compute_codebook_loss(encoded, quantized_latents)
         return self._latest_codebook_loss
 
+    @torch.no_grad()
     def _update_ema_codebooks(self, encoded: torch.Tensor, codebook_indices: torch.Tensor) -> None:
         residual = encoded
         for codebook_index, codebook in enumerate(self.codebooks):
@@ -171,6 +172,7 @@ class ResidualQuantizedAutoencoderModel(BaseVectorQuantizedAutoencoderModel):
 
         return dead_count
 
+    @torch.no_grad()
     def on_quantizer_training_step(self, encoded: torch.Tensor, codebook_indices: torch.Tensor) -> None:
         self._update_ema_codebooks(encoded, codebook_indices)
 

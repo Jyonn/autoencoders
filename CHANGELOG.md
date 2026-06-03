@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.7 - 2026-06-03
+
+- Fixed learned-codebook EMA maintenance hooks to run under `torch.no_grad()` across `VQVAE`, `PQVAE`, `RQVAE`, `VQVAE2`, and `OPQVAE`.
+- Fixed `OPQVAE` EMA updates so the rotation path no longer rebuilds autograd graphs during codebook-maintenance steps, reducing the risk of cross-epoch CUDA memory retention.
+
 ## 0.6.6 - 2026-06-03
 
 - Expanded optional trainer memory diagnostics with `pre-train`, `post-best-save`, and `post-gc` CUDA snapshots to help isolate cross-epoch GPU retention and checkpoint-save side effects.

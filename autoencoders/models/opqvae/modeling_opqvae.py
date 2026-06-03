@@ -52,6 +52,7 @@ class OptimizedProductQuantizedAutoencoderModel(ProductQuantizedAutoencoderModel
             rotated_reference = self.rotate_latents(reference_latents)
         return super().reset_dead_codes(dead_code_mask, rotated_reference)
 
+    @torch.no_grad()
     def on_quantizer_training_step(self, encoded: torch.Tensor, codebook_indices: torch.Tensor) -> None:
         super().on_quantizer_training_step(self.rotate_latents(encoded), codebook_indices)
 

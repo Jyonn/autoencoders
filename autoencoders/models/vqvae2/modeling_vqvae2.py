@@ -124,6 +124,7 @@ class HierarchicalVectorQuantizedAutoencoderModel(BaseVectorQuantizedAutoencoder
         bottom_commitment_loss = F.mse_loss(bottom_context, bottom_quantized.detach())
         return top_commitment_loss, bottom_commitment_loss
 
+    @torch.no_grad()
     def on_quantizer_training_step(self, encoded: torch.Tensor, codebook_indices: torch.Tensor) -> None:
         if not self.config.use_ema_codebook:
             return
@@ -138,6 +139,7 @@ class HierarchicalVectorQuantizedAutoencoderModel(BaseVectorQuantizedAutoencoder
         bottom_values = bottom_context.reshape(-1, self.config.latent_dim)
         self._update_ema_slot(1, bottom_one_hot, bottom_values, self.bottom_codebook, self.config.latent_dim)
 
+    @torch.no_grad()
     def _update_ema_slot(self, slot: int, one_hot: torch.Tensor, values: torch.Tensor, codebook: nn.Embedding, width: int) -> None:
         cluster_size_update = one_hot.sum(dim=0)
         embedding_sum_update = one_hot.transpose(0, 1) @ values

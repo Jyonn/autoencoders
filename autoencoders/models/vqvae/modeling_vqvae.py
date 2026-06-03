@@ -69,6 +69,7 @@ class VectorQuantizedAutoencoderModel(BaseVectorQuantizedAutoencoderModel):
         self.ema_cluster_size.fill_(1.0)
         self.ema_weight_sum.copy_(centers)
 
+    @torch.no_grad()
     def _update_ema_codebook(self, encoded: torch.Tensor, codebook_indices: torch.Tensor) -> None:
         flat_encoded = encoded.reshape(-1, encoded.shape[-1])
         flat_indices = codebook_indices.reshape(-1)
@@ -125,6 +126,7 @@ class VectorQuantizedAutoencoderModel(BaseVectorQuantizedAutoencoderModel):
         quantized_latents = self.codebook(codebook_indices)
         return quantized_latents, codebook_indices
 
+    @torch.no_grad()
     def on_quantizer_training_step(self, encoded: torch.Tensor, codebook_indices: torch.Tensor) -> None:
         self._update_ema_codebook(encoded, codebook_indices)
 

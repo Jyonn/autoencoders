@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import tempfile
 import unittest
+from unittest.mock import patch
 
 try:
     import torch
@@ -13,6 +14,7 @@ except ModuleNotFoundError:  # pragma: no cover
 if torch is not None:
     from tests._mlp_helpers import build_mlp_backbone_kwargs_from_model_config
     from autoencoders import OptimizedProductQuantizedAutoencoderConfig, OptimizedProductQuantizedAutoencoderModel
+    from autoencoders.models.pqvae.modeling_pqvae import ProductQuantizedAutoencoderModel
 
 
 @unittest.skipIf(torch is None, "torch is required for model tests")
@@ -60,6 +62,32 @@ class OptimizedProductQuantizedAutoencoderModelTest(unittest.TestCase):
         rotation = model.get_rotation_matrix().detach()
         identity = torch.eye(rotation.shape[0], device=rotation.device)
         self.assertTrue(torch.allclose(rotation @ rotation.t(), identity, atol=1e-5))
+
+    def test_ema_training_step_runs_without_grad_tracking(self) -> None:
+        model = OptimizedProductQuantizedAutoencoderModel(
+            config=OptimizedProductQuantizedAutoencoderConfig(
+                latent_dim=4,
+                hidden_dims=[12, 8],
+                codebook_size=16,
+                num_codebooks=2,
+                use_ema_codebook=True,
+            ),
+            **build_mlp_backbone_kwargs_from_model_config(self.config, feature_dim=16),
+        )
+        captured: dict[str, bool] = {}
+
+        def record_grad_mode(self, encoded, codebook_indices):  # type: ignore[no-untyped-def]
+            captured["grad_enabled"] = torch.is_grad_enabled()
+            return None
+
+        with patch.object(ProductQuantizedAutoencoderModel, "on_quantizer_training_step", record_grad_mode):
+            encoded = torch.randn(4, 4, requires_grad=True)
+            indices = torch.zeros(4, 2, dtype=torch.long)
+            with torch.enable_grad():
+                model.on_quantizer_training_step(encoded, indices)
+
+        self.assertIn("grad_enabled", captured)
+        self.assertFalse(captured["grad_enabled"])
 
     def test_save_and_load_pretrained_round_trip(self) -> None:
         model = OptimizedProductQuantizedAutoencoderModel(
