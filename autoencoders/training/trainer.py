@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gc
 import json
 import math
 from pathlib import Path
@@ -249,6 +250,7 @@ class AETrainer:
         while max_epochs is None or epoch < max_epochs:
             epoch += 1
             self.on_epoch_start(epoch)
+            self.log_memory_snapshot(stage="pre-train")
             train_metrics = self.train_epoch(dataloaders.train)
             self.log_memory_snapshot(stage="post-train")
             validation_metrics = self.evaluate(dataloaders.validation)
@@ -273,6 +275,7 @@ class AETrainer:
                     improved_metrics.append(metric_name)
 
             if improved_metrics:
+                self.log_memory_snapshot(stage="post-best-save")
                 epochs_without_improvement = 0
                 self.display.clear_live_line()
                 self.display.log_best_epoch(
@@ -299,6 +302,9 @@ class AETrainer:
                 if self.args.patience is not None and epochs_without_improvement >= self.args.patience:
                     stopped_early = True
                     break
+
+            self.collect_runtime_garbage()
+            self.log_memory_snapshot(stage="post-gc")
 
         test_metrics = self.evaluate(dataloaders.test)
         self.log_memory_snapshot(stage="post-test")
@@ -384,6 +390,11 @@ class AETrainer:
             return memory
 
         return {}
+
+    def collect_runtime_garbage(self) -> None:
+        gc.collect()
+        if self.device.type == "cuda":
+            torch.cuda.empty_cache()
 
     def _create_optimizer(self, parameters, *, lr: float) -> torch.optim.Optimizer:
         parameter_list = [parameter for parameter in parameters if parameter.requires_grad]

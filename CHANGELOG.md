@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.6 - 2026-06-03
+
+- Expanded optional trainer memory diagnostics with `pre-train`, `post-best-save`, and `post-gc` CUDA snapshots to help isolate cross-epoch GPU retention and checkpoint-save side effects.
+- Added an explicit trainer-side runtime garbage-collection step for diagnostic runs so memory snapshots can distinguish live tensor retention from allocator cache behavior.
+
 ## 0.6.5 - 2026-06-03
 
 - Added optional trainer memory diagnostics via `trainer.log_memory`, including per-epoch post-train, post-validation, and post-test device memory snapshots for CUDA and best-effort MPS runs.
