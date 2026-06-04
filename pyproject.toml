@@ -40,4 +40,4 @@ dev = ["build>=1.2", "twine>=5.1", "mkdocs>=1.6", "mkdocs-material>=9.5"]
 include-package-data = true
 
 [tool.setuptools.packages.find]
-include = ["autoencoders*"]
+include = ["autoencoders*", "autoindexers*"]
