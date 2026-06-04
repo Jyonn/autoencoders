@@ -10,6 +10,9 @@ from pathlib import Path
 SCALAR_METRIC_SPECS: list[tuple[str, str, str, str]] = [
     ("loss", "loss", "metric_value_fg", ".4f"),
     ("reconstruction_loss", "recon", "recon_value_fg", ".4f"),
+    ("binarization_loss", "binary", "sparse_value_fg", ".4f"),
+    ("balance_loss", "bal", "meta_value_fg", ".4f"),
+    ("decorrelation_loss", "decor", "contractive_value_fg", ".4f"),
     ("sparsity_loss", "sparse", "sparse_value_fg", ".4f"),
     ("topk_sparsity", "topk", "sparse_value_fg", ".4f"),
     ("kl_sparsity_loss", "kl-sparse", "sparse_value_fg", ".4f"),

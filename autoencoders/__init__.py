@@ -21,6 +21,7 @@ from .modeling_outputs import (
     AutoencoderExport,
     AutoencoderOutput,
     BaseAutoencoderOutput,
+    BetaTCVariationalAutoencoderOutput,
     ContractiveAutoencoderOutput,
     DenoisingAutoencoderOutput,
     DenoisingVariationalAutoencoderOutput,
@@ -35,8 +36,8 @@ from .modeling_outputs import (
     MMDVariationalAutoencoderOutput,
     QuantizedAutoencoderOutput,
     ResidualFiniteScalarQuantizedAutoencoderOutput,
+    SemanticHashingAutoencoderOutput,
     SparseAutoencoderOutput,
-    BetaTCVariationalAutoencoderOutput,
     TopKSparseAutoencoderOutput,
     VampPriorVariationalAutoencoderOutput,
     VariationalAutoencoderOutput,
@@ -64,6 +65,7 @@ from .models.pqvae.configuration_pqvae import ProductQuantizedAutoencoderConfig
 from .models.rfsq.configuration_rfsq import ResidualFiniteScalarQuantizedAutoencoderConfig
 from .models.rqvae.configuration_rqvae import ResidualQuantizedAutoencoderConfig
 from .models.sae.configuration_sae import SparseAutoencoderConfig
+from .models.semhash.configuration_semhash import SemanticHashingAutoencoderConfig
 from .models.topksae.configuration_topksae import TopKSparseAutoencoderConfig
 from .models.vae.configuration_vae import VariationalAutoencoderConfig
 from .models.vamppriorvae.configuration_vamppriorvae import VampPriorVariationalAutoencoderConfig
@@ -122,6 +124,8 @@ __all__ = [
     "ResidualFiniteScalarQuantizedAutoencoderConfig",
     "ResidualFiniteScalarQuantizedAutoencoderOutput",
     "ResidualQuantizedAutoencoderConfig",
+    "SemanticHashingAutoencoderConfig",
+    "SemanticHashingAutoencoderOutput",
     "SparseAutoencoderConfig",
     "SparseAutoencoderOutput",
     "TopKSparseAutoencoderConfig",
@@ -201,6 +205,7 @@ try:
     from .models.rfsq.modeling_rfsq import ResidualFiniteScalarQuantizedAutoencoderModel
     from .models.rqvae.modeling_rqvae import ResidualQuantizedAutoencoderModel
     from .models.sae.modeling_sae import SparseAutoencoderModel
+    from .models.semhash.modeling_semhash import SemanticHashingAutoencoderModel
     from .models.topksae.modeling_topksae import TopKSparseAutoencoderModel
     from .models.vae.modeling_vae import VariationalAutoencoderModel
     from .models.vamppriorvae.modeling_vamppriorvae import VampPriorVariationalAutoencoderModel
@@ -287,6 +292,7 @@ else:
             "ProductQuantizedAutoencoderModel",
             "ResidualFiniteScalarQuantizedAutoencoderModel",
             "ResidualQuantizedAutoencoderModel",
+            "SemanticHashingAutoencoderModel",
             "SNLIDatasetConfig",
             "SparseAutoencoderModel",
             "TopKSparseAutoencoderModel",

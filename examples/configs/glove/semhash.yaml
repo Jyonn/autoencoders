@@ -1,0 +1,60 @@
+dataset:
+  name: glove
+  config:
+    dim: 50
+    max_vectors: ${max_vectors:5000}$
+
+model:
+  name: semhash
+  config:
+    latent_dim: 32
+    reconstruction_loss: mse
+    binarization: ${binarization:ste}$
+    binarization_weight: ${binary_w:0.1}$
+    balance_weight: ${balance_w:0.01}$
+    decorrelation_weight: ${decor_w:0.01}$
+
+encoder:
+  name: mlp
+  config:
+    hidden_dims: [128, 64, 32]
+    activation: relu
+    use_bias: true
+    dropout: ${dropout:0.0}$
+    norm: ${norm:none}$
+    weight_init: ${init:default}$
+
+decoder:
+  name: mlp
+  config:
+    hidden_dims: [64, 128, 50]
+    activation: relu
+    use_bias: true
+    dropout: ${dropout:0.0}$
+    norm: ${norm:none}$
+    weight_init: ${init:default}$
+
+trainer:
+  # evaluate metric short names:
+  # loss, recon, binary, bal, decor, sparse, topk, kl-sparse, contract, mmd,
+  # adv, disc, commit, book, kl, free-kl, codes, usage, ppl, dead, coll
+  # display_metrics toggles any short name above; omitted names default to true.
+  display_metrics:
+    bal: true
+    decor: true
+    # binary: false
+  output_dir: artifacts/glove/semhash
+  validation_ratio: 0.1
+  test_ratio: 0.1
+  seed: 42
+  epochs: ${epoch:5}$
+  batch_size: 128
+  learning_rate: ${lr:0.001}$
+  optimizer_name: ${optimizer:adamw}$
+  weight_decay: ${wd:0.01}$
+  lr_scheduler_type: ${schedule:linear}$
+  warmup_epochs: ${warmup:1}$
+  grad_clip_norm: ${clip:1.0}$
+  device: auto
+  show_only_best_epochs: true
+  advice: false

@@ -140,6 +140,17 @@ class AdversarialAutoencoderOutput(BaseAutoencoderOutput):
 
 
 @dataclass
+class SemanticHashingAutoencoderOutput(BaseAutoencoderOutput):
+    """Output for semantic hashing and binary autoencoder models."""
+
+    soft_codes: Any = None
+    binary_codes: Any = None
+    binarization_loss: Any = None
+    balance_loss: Any = None
+    decorrelation_loss: Any = None
+
+
+@dataclass
 class QuantizedAutoencoderOutput(BaseAutoencoderOutput):
     """Standard return object for quantized autoencoder models."""
 

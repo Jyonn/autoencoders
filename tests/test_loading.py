@@ -43,6 +43,7 @@ from autoencoders.models.pqvae.modeling_pqvae import ProductQuantizedAutoencoder
 from autoencoders.models.rfsq.modeling_rfsq import ResidualFiniteScalarQuantizedAutoencoderModel
 from autoencoders.models.rqvae.modeling_rqvae import ResidualQuantizedAutoencoderModel
 from autoencoders.models.sae.modeling_sae import SparseAutoencoderModel
+from autoencoders.models.semhash.modeling_semhash import SemanticHashingAutoencoderModel
 from autoencoders.models.topksae.modeling_topksae import TopKSparseAutoencoderModel
 from autoencoders.models.vae.modeling_vae import VariationalAutoencoderModel
 from autoencoders.models.vamppriorvae.modeling_vamppriorvae import VampPriorVariationalAutoencoderModel
@@ -120,6 +121,19 @@ class LoadingHelpersTest(unittest.TestCase):
     def test_load_model_returns_sparse_autoencoder(self) -> None:
         model = load_model("sae", latent_dim=4, hidden_dims=[8], sparsity_weight=0.01, **self.mlp_backbone_kwargs, sample_spec=TensorSpec(shape=(16,)))
         self.assertIsInstance(model, SparseAutoencoderModel)
+
+    def test_load_model_returns_semantic_hashing_autoencoder(self) -> None:
+        model = load_model(
+            "semhash",
+            latent_dim=4,
+            hidden_dims=[8],
+            binarization_weight=0.1,
+            balance_weight=0.01,
+            decorrelation_weight=0.01,
+            **self.mlp_backbone_kwargs,
+            sample_spec=TensorSpec(shape=(16,)),
+        )
+        self.assertIsInstance(model, SemanticHashingAutoencoderModel)
 
     def test_load_model_returns_topk_sparse_autoencoder(self) -> None:
         model = load_model("topksae", latent_dim=4, hidden_dims=[8], topk=2, **self.mlp_backbone_kwargs, sample_spec=TensorSpec(shape=(16,)))

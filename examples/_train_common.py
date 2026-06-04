@@ -56,6 +56,12 @@ MODEL_PARAMETER_SECTIONS = {
         ("adversarial_weight", "Strength of the latent adversarial matching loss."),
         ("discriminator_hidden_dims", "Hidden layer sizes of the latent discriminator."),
     ],
+    "semhash": [
+        ("binarization", "Binary bottleneck mode: `ste` for hard straight-through codes or `tanh` for soft codes."),
+        ("binarization_weight", "Strength of the penalty that pushes latent activations toward binary endpoints."),
+        ("balance_weight", "Strength of the bit-balance regularizer that keeps each code dimension near a 50/50 split."),
+        ("decorrelation_weight", "Strength of the penalty that discourages redundant or highly correlated bits."),
+    ],
     "vae": [
         ("kl_weight", "Weight applied to KL regularization."),
         ("free_bits", "Minimum KL floor enforced per latent dimension."),
@@ -305,4 +311,3 @@ def _format_parameter_value(value) -> str:
     if isinstance(value, (list, tuple)):
         return "[" + ", ".join(str(item) for item in value) + "]"
     return str(value)
-

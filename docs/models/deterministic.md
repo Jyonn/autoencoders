@@ -14,6 +14,12 @@ BaseAutoencoderConfig
 AutoencoderConfig
 └── no additional model fields
 
+SemanticHashingAutoencoderConfig
+├── binarization
+├── binarization_weight
+├── balance_weight
+└── decorrelation_weight
+
 DenoisingAutoencoderConfig
 ├── noise_type
 ├── noise_std
@@ -46,3 +52,4 @@ AdversarialAutoencoderConfig
 
 - Deterministic families usually allow `decoder: null` when reversing the encoder preserves the decoder runtime input spec.
 - Architecture-specific fields belong in encoder and decoder module configs rather than here.
+- `SemanticHashingAutoencoder` keeps the same single-sample `TensorSpec` contract as ordinary autoencoders, so it fits the existing `AETrainer` and backbone modules without requiring a pairwise dataset format.

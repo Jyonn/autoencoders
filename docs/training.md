@@ -73,6 +73,9 @@ The trainer logs and `save_best_by` use short metric names:
 
 - `loss`
 - `recon`
+- `binary`
+- `bal`
+- `decor`
 - `sparse`
 - `topk`
 - `kl-sparse`

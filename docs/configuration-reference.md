@@ -140,6 +140,15 @@ This is the structural base for built-in backbones. It does not currently add st
 
 No extra fields beyond `BaseAutoencoderConfig`.
 
+#### SemanticHashingAutoencoderConfig
+
+| Field | Meaning |
+| --- | --- |
+| `binarization` | Binary bottleneck mode. Use `ste` for hard straight-through binary codes during the forward pass, or `tanh` to train against soft bounded codes and threshold only at export/inference time. |
+| `binarization_weight` | Weight on the penalty that pushes latent activations toward binary endpoints (`-1` and `+1`). |
+| `balance_weight` | Weight on the bit-balance regularizer that keeps each hash dimension centered around an even split across a batch. |
+| `decorrelation_weight` | Weight on the penalty that suppresses covariance between different bits so the learned code dimensions carry less redundant information. |
+
 #### DenoisingAutoencoderConfig
 
 | Field | Meaning |
@@ -337,6 +346,9 @@ Evaluate metric short names exposed by the terminal logger, `display_metrics`, a
 
 - `loss`
 - `recon`
+- `binary`
+- `bal`
+- `decor`
 - `sparse`
 - `topk`
 - `kl-sparse`
