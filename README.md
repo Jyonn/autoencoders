@@ -2,7 +2,7 @@
 
 # autoencoders
 
-**A latent-model toolkit for deterministic, variational, and quantized autoencoders**
+**A latent-model toolkit for autoencoders and embedding-table indexers**
 
 <p>
   <img src="https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10+" />
@@ -19,6 +19,8 @@
 </div>
 
 `autoencoders` is a PyTorch-first library for autoencoder-family models across deterministic, variational, and quantized latent spaces.
+
+The distribution now also ships a sibling package, `autoindexers`, for indexing algorithms that operate directly on full embedding tables.
 
 The project goal is simple: make autoencoders feel composable, serializable, and reusable in the same way `transformers` did for sequence models.
 
@@ -60,6 +62,12 @@ Core interfaces include:
 - `encode()` / `decode()` / `reconstruct()` / `export()`
 - family-specific trainers for deterministic, variational, and quantized models
 
+Bundled indexing interfaces include:
+
+- `BaseIndexer + Config + QueryResult`
+- `build()` / `query()` / `save_pretrained()` / `from_pretrained()`
+- non-neural embedding-table indexers such as `LSH`, `SimHash`, `PCA Hashing`, and `ITQ`
+
 ## At a Glance
 
 <table>
@@ -92,6 +100,11 @@ Install the package:
 ```bash
 pip install autoencoders
 ```
+
+This single package install exposes both import namespaces:
+
+- `autoencoders`
+- `autoindexers`
 
 Install with PyTorch dependencies:
 
@@ -130,6 +143,7 @@ The repository now ships with an MkDocs site that documents:
 - the dataset, backbone, and `DataSpec` surface
 - the unified YAML training entrypoint
 - tree-structured model parameter references for deterministic, variational, and quantized families
+- sibling embedding-table indexers in `autoindexers`
 
 Preview the docs locally:
 
@@ -190,6 +204,25 @@ Train from YAML:
 python examples/trainer.py --config examples/configs/glove/ae.yaml --epoch 5
 ```
 
+Build an index directly from an embedding table:
+
+```python
+import torch
+
+from autoencoders.data.base import TensorSpec
+from autoindexers import load_indexer
+
+embeddings = torch.randn(1000, 128)
+indexer = load_indexer(
+    "simhash",
+    sample_spec=TensorSpec(shape=(128,)),
+    num_bits=64,
+).build(embeddings)
+
+results = indexer.query(embeddings[0], top_k=5)
+print(results[0].item_ids)
+```
+
 ## Product Surface
 
 Use the package at three different layers:
@@ -197,6 +230,7 @@ Use the package at three different layers:
 - `Model layer`: build or load latent models with typed configs
 - `Training layer`: train deterministic, variational, or quantized families with dedicated trainers
 - `Experiment layer`: run reusable YAML configs with one trainer entrypoint on real datasets
+- `Indexing layer`: build classical embedding-table indexers with `autoindexers`
 
 ## Model Loading
 

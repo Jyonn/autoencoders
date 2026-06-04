@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "autoencoders"
-version = "0.6.7"
+version = "0.6.8"
 description = "A unified library for autoencoder-family models across deterministic, variational, and quantized latent spaces."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -27,7 +27,7 @@ dependencies = ["PyYAML>=6.0"]
 [project.urls]
 Homepage = "https://github.com/Jyonn/autoencoders"
 Repository = "https://github.com/Jyonn/autoencoders"
-Issues = "https://github.com/Jyonn/autoencoders/iss ues"
+Issues = "https://github.com/Jyonn/autoencoders/issues"
 
 [project.optional-dependencies]
 torch = ["numpy>=1.26", "torch>=2.2"]

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.8 - 2026-06-04
+
+- Added the sibling `autoindexers` package to the published distribution so embedding-table indexers can be installed and imported alongside `autoencoders`.
+- Added built-in classical indexers for `LSH`, `SimHash`, `PCA Hashing`, and `ITQ`, all sharing a full-table `build/query/save_pretrained/from_pretrained` interface over `TensorSpec(shape=(dim,))` embeddings.
+- Added documentation for `autoindexers`, including README examples and a dedicated MkDocs `Indexers` page describing the new hashing backends and their configuration surface.
+
 ## 0.6.7 - 2026-06-03
 
 - Fixed learned-codebook EMA maintenance hooks to run under `torch.no_grad()` across `VQVAE`, `PQVAE`, `RQVAE`, `VQVAE2`, and `OPQVAE`.

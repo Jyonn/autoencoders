@@ -18,6 +18,7 @@ nav:
   - Datasets: datasets.md
   - Backbones: backbones.md
   - Training: training.md
+  - Indexers: indexers.md
   - Models:
       - Overview: models/index.md
       - Deterministic AE Family: models/deterministic.md

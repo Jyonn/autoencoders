@@ -2,6 +2,8 @@
 
 This page explains the meaning of every configuration parameter exposed through the unified YAML entrypoint.
 
+For sibling `autoindexers` configuration fields such as `num_bits`, `num_tables`, `use_median_thresholds`, and `num_iterations`, see [Indexers](indexers.md).
+
 ```yaml
 dataset:
   name: ...
