@@ -1,0 +1,2921 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for the autoencoders latent-model toolkit">
+      
+      
+      
+      
+        <link rel="prev" href="../getting-started/">
+      
+      
+        <link rel="next" href="../datasets/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>Configuration Reference - autoencoders</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.484c7ddc.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#configuration-reference" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="autoencoders" class="md-header__button md-logo" aria-label="autoencoders" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            autoencoders
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Configuration Reference
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Jyonn/autoencoders" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="autoencoders" class="md-nav__button md-logo" aria-label="autoencoders" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    autoencoders
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Jyonn/autoencoders" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration Reference
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#reading-this-page" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading This Page
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dataset-configs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dataset Configs
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Dataset Configs">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#basedatasetconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BaseDatasetConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#glovedatasetconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GloVeDatasetConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fasttextenglishdatasetconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FastTextEnglishDatasetConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#conceptnetnumberbatchdatasetconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ConceptNetNumberbatchDatasetConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#encoderbackedtextdatasetconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EncoderBackedTextDatasetConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#clipbackeddatasetconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CLIPBackedDatasetConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cifar10datasetconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CIFAR10DatasetConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#backbone-configs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Backbone Configs
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Backbone Configs">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#baseautoencodermoduleconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BaseAutoencoderModuleConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mlpmoduleconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MLPModuleConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cnnmoduleconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CNNModuleConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#visiontransformermoduleconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        VisionTransformerModuleConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#model-configs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Model Configs
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Model Configs">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#baseautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BaseAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#deterministic-ae-family" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deterministic AE Family
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Deterministic AE Family">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#autoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#semantichashingautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SemanticHashingAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#denoisingautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DenoisingAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#contractiveautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ContractiveAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sparseautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SparseAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#topksparseautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TopKSparseAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#klsparseautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        KLSparseAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#wassersteinautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        WassersteinAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#adversarialautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AdversarialAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#variational-family" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Variational Family
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Variational Family">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#basevariationalautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BaseVariationalAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#variationalautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        VariationalAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#betavariationalautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BetaVariationalAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#denoisingvariationalautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DenoisingVariationalAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hierarchicalvariationalautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        HierarchicalVariationalAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#vamppriorvariationalautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        VampPriorVariationalAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#informationvariationalautoencoderconfig-mmdvariationalautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        InformationVariationalAutoencoderConfig / MMDVariationalAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dipvariationalautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DIPVariationalAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#betatcvariationalautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BetaTCVariationalAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#factorvariationalautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FactorVariationalAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#quantized-family" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quantized Family
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Quantized Family">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#basevectorquantizedautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BaseVectorQuantizedAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#vectorquantizedautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        VectorQuantizedAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#gumbelquantizedautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GumbelQuantizedAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#finitescalarquantizedautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FiniteScalarQuantizedAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#residualfinitescalarquantizedautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ResidualFiniteScalarQuantizedAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#productquantizedautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ProductQuantizedAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#optimizedproductquantizedautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        OptimizedProductQuantizedAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#residualquantizedautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ResidualQuantizedAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hierarchicalvectorquantizedautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        HierarchicalVectorQuantizedAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trainer-configs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trainer Configs
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Trainer Configs">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#trainingconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TrainingConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#adversarialautoencodertrainingconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AdversarialAutoencoderTrainingConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#factorvariationalautoencodertrainingconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FactorVariationalAutoencoderTrainingConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../datasets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../backbones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backbones
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../training/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../indexers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Indexers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Models
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Models
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../models/deterministic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deterministic AE Family
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../models/variational/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Variational Family
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../models/quantized/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quantized Family
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../positioning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Positioning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#reading-this-page" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading This Page
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dataset-configs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dataset Configs
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Dataset Configs">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#basedatasetconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BaseDatasetConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#glovedatasetconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GloVeDatasetConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fasttextenglishdatasetconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FastTextEnglishDatasetConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#conceptnetnumberbatchdatasetconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ConceptNetNumberbatchDatasetConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#encoderbackedtextdatasetconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EncoderBackedTextDatasetConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#clipbackeddatasetconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CLIPBackedDatasetConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cifar10datasetconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CIFAR10DatasetConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#backbone-configs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Backbone Configs
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Backbone Configs">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#baseautoencodermoduleconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BaseAutoencoderModuleConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mlpmoduleconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MLPModuleConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cnnmoduleconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CNNModuleConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#visiontransformermoduleconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        VisionTransformerModuleConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#model-configs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Model Configs
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Model Configs">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#baseautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BaseAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#deterministic-ae-family" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deterministic AE Family
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Deterministic AE Family">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#autoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#semantichashingautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SemanticHashingAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#denoisingautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DenoisingAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#contractiveautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ContractiveAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sparseautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SparseAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#topksparseautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TopKSparseAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#klsparseautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        KLSparseAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#wassersteinautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        WassersteinAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#adversarialautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AdversarialAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#variational-family" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Variational Family
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Variational Family">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#basevariationalautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BaseVariationalAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#variationalautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        VariationalAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#betavariationalautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BetaVariationalAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#denoisingvariationalautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DenoisingVariationalAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hierarchicalvariationalautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        HierarchicalVariationalAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#vamppriorvariationalautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        VampPriorVariationalAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#informationvariationalautoencoderconfig-mmdvariationalautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        InformationVariationalAutoencoderConfig / MMDVariationalAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dipvariationalautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DIPVariationalAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#betatcvariationalautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BetaTCVariationalAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#factorvariationalautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FactorVariationalAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#quantized-family" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quantized Family
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Quantized Family">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#basevectorquantizedautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BaseVectorQuantizedAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#vectorquantizedautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        VectorQuantizedAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#gumbelquantizedautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GumbelQuantizedAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#finitescalarquantizedautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FiniteScalarQuantizedAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#residualfinitescalarquantizedautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ResidualFiniteScalarQuantizedAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#productquantizedautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ProductQuantizedAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#optimizedproductquantizedautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        OptimizedProductQuantizedAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#residualquantizedautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ResidualQuantizedAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hierarchicalvectorquantizedautoencoderconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        HierarchicalVectorQuantizedAutoencoderConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trainer-configs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trainer Configs
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Trainer Configs">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#trainingconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TrainingConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#adversarialautoencodertrainingconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AdversarialAutoencoderTrainingConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#factorvariationalautoencodertrainingconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FactorVariationalAutoencoderTrainingConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="configuration-reference">Configuration Reference<a class="headerlink" href="#configuration-reference" title="Permanent link">&para;</a></h1>
+<p>This page explains the meaning of every configuration parameter exposed through the unified YAML entrypoint.</p>
+<p>For sibling <code>autoindexers</code> configuration fields such as <code>num_bits</code>, <code>num_tables</code>, <code>use_median_thresholds</code>, and <code>num_iterations</code>, see <a href="../indexers/">Indexers</a>.</p>
+<pre><code class="language-yaml">dataset:
+  name: ...
+  config: ...
+model:
+  name: ...
+  config: ...
+encoder:
+  name: ...
+  config: ...
+decoder:
+  name: ...
+  config: ...
+trainer:
+  ...
+</code></pre>
+<h2 id="reading-this-page">Reading This Page<a class="headerlink" href="#reading-this-page" title="Permanent link">&para;</a></h2>
+<ul>
+<li>"Base" sections define fields inherited by many concrete configs.</li>
+<li>Concrete model sections only list fields added on top of the base family.</li>
+<li>Backbone fields belong to <code>encoder.config</code> and <code>decoder.config</code>.</li>
+<li>Trainer fields belong to the flat <code>trainer</code> block.</li>
+</ul>
+<h2 id="dataset-configs">Dataset Configs<a class="headerlink" href="#dataset-configs" title="Permanent link">&para;</a></h2>
+<h3 id="basedatasetconfig">BaseDatasetConfig<a class="headerlink" href="#basedatasetconfig" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>max_vectors</code></td>
+<td>Optional cap on how many prepared samples are materialized from a downloadable embedding-style dataset. Use it to shorten experiments or smoke tests.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="glovedatasetconfig">GloVeDatasetConfig<a class="headerlink" href="#glovedatasetconfig" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dim</code></td>
+<td>Embedding width to extract from the Stanford GloVe archive. Valid values are <code>50</code>, <code>100</code>, <code>200</code>, and <code>300</code>.</td>
+</tr>
+<tr>
+<td><code>max_vectors</code></td>
+<td>Optional cap on how many word vectors to keep from the chosen file.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="fasttextenglishdatasetconfig">FastTextEnglishDatasetConfig<a class="headerlink" href="#fasttextenglishdatasetconfig" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>max_vectors</code></td>
+<td>Optional cap on how many English fastText vectors are loaded from the source file.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="conceptnetnumberbatchdatasetconfig">ConceptNetNumberbatchDatasetConfig<a class="headerlink" href="#conceptnetnumberbatchdatasetconfig" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>max_vectors</code></td>
+<td>Optional cap on how many Numberbatch vectors are loaded.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="encoderbackedtextdatasetconfig">EncoderBackedTextDatasetConfig<a class="headerlink" href="#encoderbackedtextdatasetconfig" title="Permanent link">&para;</a></h3>
+<p>Used by <code>snli</code> and <code>multinli</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>encoder</code></td>
+<td>Text encoder model name used to materialize sentence embeddings, typically a Sentence-Transformers identifier.</td>
+</tr>
+<tr>
+<td><code>encoder_batch_size</code></td>
+<td>Batch size used while converting raw texts into embeddings during preprocessing.</td>
+</tr>
+<tr>
+<td><code>normalize_embeddings</code></td>
+<td>Whether to L2-normalize encoder outputs before saving them as dataset samples.</td>
+</tr>
+<tr>
+<td><code>max_vectors</code></td>
+<td>Optional cap on how many raw text examples are embedded.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="clipbackeddatasetconfig">CLIPBackedDatasetConfig<a class="headerlink" href="#clipbackeddatasetconfig" title="Permanent link">&para;</a></h3>
+<p>Used by <code>flickr30k</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>encoder</code></td>
+<td>CLIP backbone name, such as <code>ViT-B-32</code>.</td>
+</tr>
+<tr>
+<td><code>clip_pretrained</code></td>
+<td>CLIP checkpoint tag paired with the backbone, such as <code>laion2b_s34b_b79k</code>.</td>
+</tr>
+<tr>
+<td><code>encoder_batch_size</code></td>
+<td>Batch size used while extracting CLIP embeddings.</td>
+</tr>
+<tr>
+<td><code>clip_device</code></td>
+<td>Device override for CLIP preprocessing, such as <code>cpu</code>, <code>cuda</code>, or <code>mps</code>.</td>
+</tr>
+<tr>
+<td><code>normalize_embeddings</code></td>
+<td>Whether image/text embeddings are normalized to unit length before saving.</td>
+</tr>
+<tr>
+<td><code>clip_modality</code></td>
+<td>Which modality to materialize: <code>image</code>, <code>text</code>, or <code>both</code>.</td>
+</tr>
+<tr>
+<td><code>max_vectors</code></td>
+<td>Optional cap on how many records or caption embeddings are materialized.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="cifar10datasetconfig">CIFAR10DatasetConfig<a class="headerlink" href="#cifar10datasetconfig" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>max_examples</code></td>
+<td>Optional cap on how many CIFAR-10 images are retained after download and preprocessing.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="backbone-configs">Backbone Configs<a class="headerlink" href="#backbone-configs" title="Permanent link">&para;</a></h2>
+<h3 id="baseautoencodermoduleconfig">BaseAutoencoderModuleConfig<a class="headerlink" href="#baseautoencodermoduleconfig" title="Permanent link">&para;</a></h3>
+<p>This is the structural base for built-in backbones. It does not currently add standalone YAML fields beyond what concrete modules define.</p>
+<h3 id="mlpmoduleconfig">MLPModuleConfig<a class="headerlink" href="#mlpmoduleconfig" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hidden_dims</code></td>
+<td>Ordered list of layer widths. For an encoder, this is the path from input features to the module output. For an explicit decoder, this is the path from decoder input features back to sample space.</td>
+</tr>
+<tr>
+<td><code>activation</code></td>
+<td>Nonlinearity inserted after each non-final linear layer. Supported values: <code>relu</code>, <code>gelu</code>, <code>silu</code>, <code>tanh</code>.</td>
+</tr>
+<tr>
+<td><code>use_bias</code></td>
+<td>Whether each linear layer uses a bias term.</td>
+</tr>
+<tr>
+<td><code>dropout</code></td>
+<td>Dropout probability applied after non-final activations.</td>
+</tr>
+<tr>
+<td><code>norm</code></td>
+<td>Optional normalization after each non-final linear layer: <code>none</code>, <code>layernorm</code>, or <code>batchnorm</code>.</td>
+</tr>
+<tr>
+<td><code>weight_init</code></td>
+<td>Initialization strategy for linear weights: <code>default</code>, <code>xavier_uniform</code>, or <code>xavier_normal</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="cnnmoduleconfig">CNNModuleConfig<a class="headerlink" href="#cnnmoduleconfig" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>channels</code></td>
+<td>Output channel count for each convolutional stage.</td>
+</tr>
+<tr>
+<td><code>kernel_sizes</code></td>
+<td>Kernel size per stage. Each value may be one integer or one <code>(height, width)</code> pair.</td>
+</tr>
+<tr>
+<td><code>strides</code></td>
+<td>Stride per stage. Each value may be one integer or one <code>(height, width)</code> pair.</td>
+</tr>
+<tr>
+<td><code>paddings</code></td>
+<td>Padding per stage. Each value may be one integer or one <code>(height, width)</code> pair.</td>
+</tr>
+<tr>
+<td><code>activation</code></td>
+<td>Nonlinearity after each non-final convolution. Supported values: <code>relu</code>, <code>gelu</code>, <code>silu</code>, <code>tanh</code>.</td>
+</tr>
+<tr>
+<td><code>use_bias</code></td>
+<td>Whether convolution layers use bias terms.</td>
+</tr>
+<tr>
+<td><code>transpose</code></td>
+<td>If <code>true</code>, build explicit upsampling layers with <code>ConvTranspose2d</code>. Use this for image decoders declared explicitly in YAML.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="visiontransformermoduleconfig">VisionTransformerModuleConfig<a class="headerlink" href="#visiontransformermoduleconfig" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>patch_size</code></td>
+<td>Patch height and width used to turn images into patch tokens, given as one integer or one <code>(height, width)</code> pair.</td>
+</tr>
+<tr>
+<td><code>hidden_dim</code></td>
+<td>Transformer token width after patch projection.</td>
+</tr>
+<tr>
+<td><code>num_layers</code></td>
+<td>Number of transformer encoder layers.</td>
+</tr>
+<tr>
+<td><code>num_heads</code></td>
+<td>Attention heads per transformer layer. <code>hidden_dim</code> must be divisible by this value.</td>
+</tr>
+<tr>
+<td><code>mlp_ratio</code></td>
+<td>Feed-forward expansion ratio inside each transformer block.</td>
+</tr>
+<tr>
+<td><code>dropout</code></td>
+<td>Dropout probability used inside transformer layers.</td>
+</tr>
+<tr>
+<td><code>use_bias</code></td>
+<td>Whether patch projection, output projection, and transformer linear layers use bias terms.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="model-configs">Model Configs<a class="headerlink" href="#model-configs" title="Permanent link">&para;</a></h2>
+<h3 id="baseautoencoderconfig">BaseAutoencoderConfig<a class="headerlink" href="#baseautoencoderconfig" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>latent_dim</code></td>
+<td>Width of the core latent space when the family uses a single latent width. In deterministic AEs this is the latent width after <code>project_to_core</code>; in quantized models it is usually the codebook embedding width.</td>
+</tr>
+<tr>
+<td><code>reconstruction_loss</code></td>
+<td>Reconstruction objective. Current built-in choices are intended for dense tensors and typically use <code>mse</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="deterministic-ae-family">Deterministic AE Family<a class="headerlink" href="#deterministic-ae-family" title="Permanent link">&para;</a></h3>
+<h4 id="autoencoderconfig">AutoencoderConfig<a class="headerlink" href="#autoencoderconfig" title="Permanent link">&para;</a></h4>
+<p>No extra fields beyond <code>BaseAutoencoderConfig</code>.</p>
+<h4 id="semantichashingautoencoderconfig">SemanticHashingAutoencoderConfig<a class="headerlink" href="#semantichashingautoencoderconfig" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>binarization</code></td>
+<td>Binary bottleneck mode. Use <code>ste</code> for hard straight-through binary codes during the forward pass, or <code>tanh</code> to train against soft bounded codes and threshold only at export/inference time.</td>
+</tr>
+<tr>
+<td><code>binarization_weight</code></td>
+<td>Weight on the penalty that pushes latent activations toward binary endpoints (<code>-1</code> and <code>+1</code>).</td>
+</tr>
+<tr>
+<td><code>balance_weight</code></td>
+<td>Weight on the bit-balance regularizer that keeps each hash dimension centered around an even split across a batch.</td>
+</tr>
+<tr>
+<td><code>decorrelation_weight</code></td>
+<td>Weight on the penalty that suppresses covariance between different bits so the learned code dimensions carry less redundant information.</td>
+</tr>
+</tbody>
+</table>
+<h4 id="denoisingautoencoderconfig">DenoisingAutoencoderConfig<a class="headerlink" href="#denoisingautoencoderconfig" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>noise_type</code></td>
+<td>Corruption mode applied to inputs before reconstruction.</td>
+</tr>
+<tr>
+<td><code>noise_std</code></td>
+<td>Standard deviation for additive Gaussian noise when that corruption mode is used.</td>
+</tr>
+<tr>
+<td><code>masking_ratio</code></td>
+<td>Fraction of features dropped or masked when a masking corruption mode is used.</td>
+</tr>
+</tbody>
+</table>
+<h4 id="contractiveautoencoderconfig">ContractiveAutoencoderConfig<a class="headerlink" href="#contractiveautoencoderconfig" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>contractive_weight</code></td>
+<td>Strength of the Jacobian contraction penalty added to the reconstruction objective.</td>
+</tr>
+</tbody>
+</table>
+<h4 id="sparseautoencoderconfig">SparseAutoencoderConfig<a class="headerlink" href="#sparseautoencoderconfig" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sparsity_weight</code></td>
+<td>Penalty weight encouraging sparse latent activations.</td>
+</tr>
+<tr>
+<td><code>target_activation</code></td>
+<td>Desired mean activation level used by the sparsity penalty.</td>
+</tr>
+</tbody>
+</table>
+<h4 id="topksparseautoencoderconfig">TopKSparseAutoencoderConfig<a class="headerlink" href="#topksparseautoencoderconfig" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>topk</code></td>
+<td>Number of latent units retained per sample when using top-k sparsification.</td>
+</tr>
+</tbody>
+</table>
+<h4 id="klsparseautoencoderconfig">KLSparseAutoencoderConfig<a class="headerlink" href="#klsparseautoencoderconfig" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sparsity_weight</code></td>
+<td>Weight for the KL sparsity term.</td>
+</tr>
+<tr>
+<td><code>target_activation</code></td>
+<td>Target average activation used inside the KL sparsity penalty.</td>
+</tr>
+</tbody>
+</table>
+<h4 id="wassersteinautoencoderconfig">WassersteinAutoencoderConfig<a class="headerlink" href="#wassersteinautoencoderconfig" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mmd_weight</code></td>
+<td>Strength of the MMD regularizer matching latent codes to the chosen prior.</td>
+</tr>
+<tr>
+<td><code>kernel_bandwidths</code></td>
+<td>Kernel bandwidth list used by the MMD estimator.</td>
+</tr>
+</tbody>
+</table>
+<h4 id="adversarialautoencoderconfig">AdversarialAutoencoderConfig<a class="headerlink" href="#adversarialautoencoderconfig" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>adversarial_weight</code></td>
+<td>Strength of the adversarial latent-matching objective.</td>
+</tr>
+<tr>
+<td><code>discriminator_hidden_dims</code></td>
+<td>Hidden widths for the latent discriminator network.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="variational-family">Variational Family<a class="headerlink" href="#variational-family" title="Permanent link">&para;</a></h3>
+<h4 id="basevariationalautoencoderconfig">BaseVariationalAutoencoderConfig<a class="headerlink" href="#basevariationalautoencoderconfig" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kl_weight</code></td>
+<td>Multiplier on the KL term after warmup is complete.</td>
+</tr>
+<tr>
+<td><code>free_bits</code></td>
+<td>Minimum KL contribution retained per latent dimension or block to reduce posterior collapse.</td>
+</tr>
+<tr>
+<td><code>kl_warmup_epochs</code></td>
+<td>Number of epochs over which the KL weight ramps from <code>kl_start_weight</code> to <code>kl_weight</code>.</td>
+</tr>
+<tr>
+<td><code>kl_start_weight</code></td>
+<td>Initial KL multiplier before warmup progresses.</td>
+</tr>
+<tr>
+<td><code>use_mean_in_eval</code></td>
+<td>If <code>true</code>, evaluation and export use posterior means instead of sampling noise.</td>
+</tr>
+</tbody>
+</table>
+<h4 id="variationalautoencoderconfig">VariationalAutoencoderConfig<a class="headerlink" href="#variationalautoencoderconfig" title="Permanent link">&para;</a></h4>
+<p>No extra fields beyond the base variational family.</p>
+<h4 id="betavariationalautoencoderconfig">BetaVariationalAutoencoderConfig<a class="headerlink" href="#betavariationalautoencoderconfig" title="Permanent link">&para;</a></h4>
+<p>No new fields. Use <code>kl_weight</code> to express beta-style scaling.</p>
+<h4 id="denoisingvariationalautoencoderconfig">DenoisingVariationalAutoencoderConfig<a class="headerlink" href="#denoisingvariationalautoencoderconfig" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>noise_type</code></td>
+<td>Corruption mode for the denoising encoder input.</td>
+</tr>
+<tr>
+<td><code>noise_std</code></td>
+<td>Standard deviation for additive Gaussian corruption.</td>
+</tr>
+<tr>
+<td><code>masking_ratio</code></td>
+<td>Fraction of masked features when using masking noise.</td>
+</tr>
+</tbody>
+</table>
+<h4 id="hierarchicalvariationalautoencoderconfig">HierarchicalVariationalAutoencoderConfig<a class="headerlink" href="#hierarchicalvariationalautoencoderconfig" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>top_latent_dim</code></td>
+<td>Width of the upper latent level in hierarchical VAE models.</td>
+</tr>
+</tbody>
+</table>
+<h4 id="vamppriorvariationalautoencoderconfig">VampPriorVariationalAutoencoderConfig<a class="headerlink" href="#vamppriorvariationalautoencoderconfig" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>num_pseudo_inputs</code></td>
+<td>Number of learned pseudo-inputs used to define the VampPrior mixture.</td>
+</tr>
+</tbody>
+</table>
+<h4 id="informationvariationalautoencoderconfig-mmdvariationalautoencoderconfig">InformationVariationalAutoencoderConfig / MMDVariationalAutoencoderConfig<a class="headerlink" href="#informationvariationalautoencoderconfig-mmdvariationalautoencoderconfig" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mmd_weight</code></td>
+<td>Weight for the additional MMD regularizer.</td>
+</tr>
+<tr>
+<td><code>kernel_bandwidths</code></td>
+<td>Bandwidth list for the MMD kernel mixture.</td>
+</tr>
+</tbody>
+</table>
+<h4 id="dipvariationalautoencoderconfig">DIPVariationalAutoencoderConfig<a class="headerlink" href="#dipvariationalautoencoderconfig" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dip_type</code></td>
+<td>Which DIP-VAE covariance penalty variant to use.</td>
+</tr>
+<tr>
+<td><code>lambda_diag</code></td>
+<td>Weight on diagonal covariance matching.</td>
+</tr>
+<tr>
+<td><code>lambda_offdiag</code></td>
+<td>Weight on off-diagonal covariance suppression.</td>
+</tr>
+</tbody>
+</table>
+<h4 id="betatcvariationalautoencoderconfig">BetaTCVariationalAutoencoderConfig<a class="headerlink" href="#betatcvariationalautoencoderconfig" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tc_weight</code></td>
+<td>Weight on the total-correlation penalty.</td>
+</tr>
+</tbody>
+</table>
+<h4 id="factorvariationalautoencoderconfig">FactorVariationalAutoencoderConfig<a class="headerlink" href="#factorvariationalautoencoderconfig" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tc_weight</code></td>
+<td>Weight on the total-correlation penalty estimated through the discriminator.</td>
+</tr>
+<tr>
+<td><code>discriminator_hidden_dims</code></td>
+<td>Hidden widths for the auxiliary discriminator.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="quantized-family">Quantized Family<a class="headerlink" href="#quantized-family" title="Permanent link">&para;</a></h3>
+<h4 id="basevectorquantizedautoencoderconfig">BaseVectorQuantizedAutoencoderConfig<a class="headerlink" href="#basevectorquantizedautoencoderconfig" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>codebook_size</code></td>
+<td>Number of discrete codes per learned codebook.</td>
+</tr>
+<tr>
+<td><code>commitment_weight</code></td>
+<td>Weight that pulls encoder outputs toward selected codes.</td>
+</tr>
+<tr>
+<td><code>codebook_weight</code></td>
+<td>Weight that pulls learned code vectors toward encoder outputs when explicit codebook loss is used.</td>
+</tr>
+<tr>
+<td><code>assignment_strategy</code></td>
+<td>How discrete indices are selected from codebook distances: <code>nearest</code> or <code>sinkhorn</code>.</td>
+</tr>
+<tr>
+<td><code>sinkhorn_epsilon</code></td>
+<td>Entropic regularization strength for Sinkhorn assignment. It may be one float shared across codebooks or one list with one value per codebook slot. A slot set to <code>0.0</code> falls back to nearest-neighbor assignment.</td>
+</tr>
+<tr>
+<td><code>sinkhorn_iters</code></td>
+<td>Number of Sinkhorn normalization iterations when <code>assignment_strategy</code> is <code>sinkhorn</code>.</td>
+</tr>
+<tr>
+<td><code>kmeans_init</code></td>
+<td>Whether learned codebooks are initialized from the first training batch of encoder latents instead of uniform random weights.</td>
+</tr>
+<tr>
+<td><code>kmeans_iters</code></td>
+<td>Number of Lloyd iterations used during codebook k-means initialization.</td>
+</tr>
+<tr>
+<td><code>use_ema_codebook</code></td>
+<td>Whether learned codebooks are updated by exponential moving averages instead of gradient updates.</td>
+</tr>
+<tr>
+<td><code>ema_decay</code></td>
+<td>EMA decay factor for codebook statistics. Lower values adapt faster; higher values are smoother.</td>
+</tr>
+<tr>
+<td><code>ema_epsilon</code></td>
+<td>Numerical stabilizer used when normalizing EMA cluster sizes.</td>
+</tr>
+<tr>
+<td><code>dead_code_reset</code></td>
+<td>Whether rarely used codes are reinitialized at the end of training epochs or steps.</td>
+</tr>
+<tr>
+<td><code>dead_code_threshold</code></td>
+<td>Usage-count threshold below which a code is considered dead for reset purposes.</td>
+</tr>
+</tbody>
+</table>
+<h4 id="vectorquantizedautoencoderconfig">VectorQuantizedAutoencoderConfig<a class="headerlink" href="#vectorquantizedautoencoderconfig" title="Permanent link">&para;</a></h4>
+<p>No extra fields beyond the base quantized family.</p>
+<h4 id="gumbelquantizedautoencoderconfig">GumbelQuantizedAutoencoderConfig<a class="headerlink" href="#gumbelquantizedautoencoderconfig" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>temperature</code></td>
+<td>Initial Gumbel-softmax temperature.</td>
+</tr>
+<tr>
+<td><code>min_temperature</code></td>
+<td>Lower bound for the annealed temperature.</td>
+</tr>
+<tr>
+<td><code>anneal_rate</code></td>
+<td>Multiplicative decay controlling how fast the temperature cools.</td>
+</tr>
+</tbody>
+</table>
+<h4 id="finitescalarquantizedautoencoderconfig">FiniteScalarQuantizedAutoencoderConfig<a class="headerlink" href="#finitescalarquantizedautoencoderconfig" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>num_levels</code></td>
+<td>Number of scalar quantization levels per latent feature.</td>
+</tr>
+</tbody>
+</table>
+<h4 id="residualfinitescalarquantizedautoencoderconfig">ResidualFiniteScalarQuantizedAutoencoderConfig<a class="headerlink" href="#residualfinitescalarquantizedautoencoderconfig" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>num_levels</code></td>
+<td>Number of scalar levels per residual quantizer.</td>
+</tr>
+<tr>
+<td><code>num_quantizers</code></td>
+<td>Number of residual scalar quantization stages.</td>
+</tr>
+</tbody>
+</table>
+<h4 id="productquantizedautoencoderconfig">ProductQuantizedAutoencoderConfig<a class="headerlink" href="#productquantizedautoencoderconfig" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>num_codebooks</code></td>
+<td>Number of product-quantization subspaces. <code>latent_dim</code> must be divisible by this value.</td>
+</tr>
+</tbody>
+</table>
+<h4 id="optimizedproductquantizedautoencoderconfig">OptimizedProductQuantizedAutoencoderConfig<a class="headerlink" href="#optimizedproductquantizedautoencoderconfig" title="Permanent link">&para;</a></h4>
+<p>No extra fields beyond <code>ProductQuantizedAutoencoderConfig</code>.</p>
+<p><code>OPQVAE</code> keeps the same codebook and assignment settings as <code>PQVAE</code>, but learns an orthogonal rotation over the latent space before subspace splitting. In practice this means:</p>
+<ul>
+<li><code>num_codebooks</code> still controls how many PQ subspaces are used.</li>
+<li><code>sinkhorn_epsilon</code> still accepts either one shared value or one value per codebook slot.</li>
+<li><code>kmeans_init</code>, <code>use_ema_codebook</code>, and <code>dead_code_reset</code> behave the same way as in <code>PQVAE</code>.</li>
+</ul>
+<h4 id="residualquantizedautoencoderconfig">ResidualQuantizedAutoencoderConfig<a class="headerlink" href="#residualquantizedautoencoderconfig" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>num_quantizers</code></td>
+<td>Number of residual vector quantization stages applied in sequence.</td>
+</tr>
+</tbody>
+</table>
+<h4 id="hierarchicalvectorquantizedautoencoderconfig">HierarchicalVectorQuantizedAutoencoderConfig<a class="headerlink" href="#hierarchicalvectorquantizedautoencoderconfig" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>top_latent_dim</code></td>
+<td>Width of the top-level codebook latents before they are combined with bottom-level latents.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="trainer-configs">Trainer Configs<a class="headerlink" href="#trainer-configs" title="Permanent link">&para;</a></h2>
+<h3 id="trainingconfig">TrainingConfig<a class="headerlink" href="#trainingconfig" title="Permanent link">&para;</a></h3>
+<p>Evaluate metric short names exposed by the terminal logger, <code>display_metrics</code>, and <code>save_best_by</code> are:</p>
+<ul>
+<li><code>loss</code></li>
+<li><code>recon</code></li>
+<li><code>binary</code></li>
+<li><code>bal</code></li>
+<li><code>decor</code></li>
+<li><code>sparse</code></li>
+<li><code>topk</code></li>
+<li><code>kl-sparse</code></li>
+<li><code>contract</code></li>
+<li><code>mmd</code></li>
+<li><code>adv</code></li>
+<li><code>disc</code></li>
+<li><code>commit</code></li>
+<li><code>book</code></li>
+<li><code>kl</code></li>
+<li><code>free-kl</code></li>
+<li><code>codes</code></li>
+<li><code>usage</code></li>
+<li><code>ppl</code></li>
+<li><code>dead</code></li>
+<li><code>coll</code></li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>output_dir</code></td>
+<td>Directory where checkpoints, exported models, and metrics are written.</td>
+</tr>
+<tr>
+<td><code>epochs</code></td>
+<td>Maximum training epochs. Use <code>0</code> together with <code>patience</code> for early-stop-only training.</td>
+</tr>
+<tr>
+<td><code>patience</code></td>
+<td>Early stopping patience in epochs without validation improvement.</td>
+</tr>
+<tr>
+<td><code>learning_rate</code></td>
+<td>Base optimizer learning rate.</td>
+</tr>
+<tr>
+<td><code>optimizer_name</code></td>
+<td>Optimizer choice: <code>adam</code>, <code>adamw</code>, <code>sgd</code>, <code>rmsprop</code>, or <code>adagrad</code>.</td>
+</tr>
+<tr>
+<td><code>weight_decay</code></td>
+<td>Weight decay passed to the optimizer.</td>
+</tr>
+<tr>
+<td><code>lr_scheduler_type</code></td>
+<td>Learning-rate schedule: <code>none</code>, <code>constant</code>, <code>linear</code>, or <code>cosine</code>.</td>
+</tr>
+<tr>
+<td><code>warmup_epochs</code></td>
+<td>Number of epochs used for learning-rate warmup before the main scheduler takes over.</td>
+</tr>
+<tr>
+<td><code>grad_clip_norm</code></td>
+<td>If set, clip gradient norm to this value after backpropagation.</td>
+</tr>
+<tr>
+<td><code>batch_size</code></td>
+<td>Batch size used to build train/validation/test dataloaders.</td>
+</tr>
+<tr>
+<td><code>full_dataset_as_splits</code></td>
+<td>If <code>true</code>, reuse the full dataset for train, validation, and test instead of splitting it.</td>
+</tr>
+<tr>
+<td><code>device</code></td>
+<td>Device target such as <code>auto</code>, <code>cpu</code>, <code>cuda</code>, or <code>mps</code>.</td>
+</tr>
+<tr>
+<td><code>seed</code></td>
+<td>Global random seed for reproducibility.</td>
+</tr>
+<tr>
+<td><code>save_best_by</code></td>
+<td>Validation metric short names used to save best checkpoints. <code>loss</code> writes to <code>best/</code>; extra names such as <code>commit</code> write to <code>best-commit/</code>. Each metric is minimized exactly as named, with no fallback aliases.</td>
+</tr>
+<tr>
+<td><code>display_metrics</code></td>
+<td>Optional mapping from metric short names to booleans. Omitted names default to <code>true</code>; set a name to <code>false</code> to hide it from batch, epoch, and final evaluation logs.</td>
+</tr>
+<tr>
+<td><code>log_memory</code></td>
+<td>If <code>true</code>, emit <code>MEM</code> lines after train, validation, and final test passes. CUDA logs allocated, reserved, and peak memory; MPS logs best-effort allocated/reserved figures when available.</td>
+</tr>
+<tr>
+<td><code>show_only_best_epochs</code></td>
+<td>If <code>true</code>, only emit compact summaries for best-validation epochs instead of every epoch.</td>
+</tr>
+<tr>
+<td><code>advice</code></td>
+<td>If <code>true</code>, append trainer-generated tuning suggestions after the run.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="adversarialautoencodertrainingconfig">AdversarialAutoencoderTrainingConfig<a class="headerlink" href="#adversarialautoencodertrainingconfig" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>discriminator_learning_rate</code></td>
+<td>Optional learning rate override for the discriminator optimizer.</td>
+</tr>
+<tr>
+<td><code>generator_learning_rate</code></td>
+<td>Optional learning rate override for the generator or autoencoder optimizer.</td>
+</tr>
+<tr>
+<td><code>discriminator_steps</code></td>
+<td>Number of discriminator updates per generator-style update.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="factorvariationalautoencodertrainingconfig">FactorVariationalAutoencoderTrainingConfig<a class="headerlink" href="#factorvariationalautoencodertrainingconfig" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>discriminator_learning_rate</code></td>
+<td>Optional learning rate override for the FactorVAE discriminator.</td>
+</tr>
+<tr>
+<td><code>discriminator_steps</code></td>
+<td>Number of discriminator updates per training iteration.</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.expand", "content.code.copy"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+    
+  </body>
+</html>
